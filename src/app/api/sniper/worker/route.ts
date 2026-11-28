@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import FirecrawlApp from "@mendable/firecrawl-js";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { hasValidBearerToken } from "@/lib/auth/bearer-token";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +13,7 @@ export async function POST(req: Request) {
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
   try {
     // 1. Authorization Guard
-    const authHeader = req.headers.get("authorization");
-    if (authHeader !== `Bearer ${process.env.WORKER_SECRET}`) {
+    if (!hasValidBearerToken(req.headers.get("authorization"), process.env.WORKER_SECRET)) {
       return NextResponse.json({ error: "Unauthorized access to Lethal Analysis Engine" }, { status: 401 });
     }
 

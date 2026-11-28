@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { hasValidBearerToken } from "@/lib/auth/bearer-token";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
-    const authHeader = req.headers.get("authorization");
-    if (authHeader !== `Bearer ${process.env.MOBILE_OPERATOR_KEY}`) {
+    if (!hasValidBearerToken(req.headers.get("authorization"), process.env.MOBILE_OPERATOR_KEY)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

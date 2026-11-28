@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { hasAdminIdentity } from "@/lib/auth/authorization";
+import { hasValidBearerToken } from "@/lib/auth/bearer-token";
 
 export const dynamic = 'force-dynamic';
 
@@ -27,8 +28,7 @@ export async function GET(request: Request) {
   const format = searchParams.get('format');
 
   if (format === 'json') {
-    const authHeader = request.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.MOBILE_OPERATOR_KEY}`) {
+    if (!hasValidBearerToken(request.headers.get('authorization'), process.env.MOBILE_OPERATOR_KEY)) {
       return NextResponse.json({ error: "Unauthorized mobile request" }, { status: 401 });
     }
 

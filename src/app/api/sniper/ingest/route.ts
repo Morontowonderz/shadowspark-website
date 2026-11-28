@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sniperQueue } from "@/lib/sniper/queue";
+import { hasValidBearerToken } from "@/lib/auth/bearer-token";
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,7 @@ const UniversalTargetSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const authHeader = request.headers.get('authorization');
-    if (authHeader !== `Bearer ${process.env.INGEST_API_KEY}`) {
+    if (!hasValidBearerToken(request.headers.get('authorization'), process.env.INGEST_API_KEY)) {
       return NextResponse.json({ error: "Unauthorized ingestion request" }, { status: 401 });
     }
 
