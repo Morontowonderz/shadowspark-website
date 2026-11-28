@@ -55,12 +55,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await createLead({ email, metadata });
-    return NextResponse.json(result, { status: 200 });
+    await createLead({ email, metadata });
+    // Generic receipt only: this endpoint is public and unauthenticated, so it
+    // must never echo the stored lead (contact details, status, payment ref).
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Internal server error';
+    console.error('[api/lead] Failed to process lead:', error);
     return NextResponse.json(
-      { error: message },
+      { error: 'Failed to process lead' },
       { status: 500 }
     );
   }
