@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { marketingMetadata } from '@/lib/seo';
 import { Navigation } from "@/components/sections/Navigation";
 import { EnterpriseHero } from "@/components/sections/EnterpriseHero";
+import { ProductsShowcase } from "@/components/sections/ProductsShowcase";
 import { WhyShadowSpark } from "@/components/sections/WhyShadowSpark";
 import { SovereignDashboardPreview } from "@/components/sections/SovereignDashboardPreview";
 import { SovereignPipeline } from "@/components/sections/SovereignPipeline";
@@ -44,6 +45,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-950">
       <Navigation />
       <EnterpriseHero />
+      <ProductsShowcase />
       <WhyShadowSpark />
       <SovereignDashboardPreview />
       <SovereignPipeline />

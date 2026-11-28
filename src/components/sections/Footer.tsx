@@ -7,6 +7,7 @@ const footerColumns = [
   {
     title: "Explore",
     links: [
+      { label: "Products", href: "/products" },
       { label: "Systems", href: "/#solutions" },
       { label: "Open Lodgist", href: "https://lodgist.online" },
       { label: "Architecture", href: "/architecture" },

@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   serverExternalPackages: ["undici", "bullmq", "ioredis"],
+  async redirects() {
+    // /services was linked from older pages and returned 404; products is its successor.
+    return [{ source: "/services", destination: "/products", permanent: false }];
+  },
 };
 
 export default nextConfig;

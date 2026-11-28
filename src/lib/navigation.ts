@@ -1,5 +1,6 @@
 /** Public destinations owned by the corporate navigation shell. */
 export const navigationLinks = [
+  { label: 'Products', href: '/products' },
   { label: 'Systems', href: '/#solutions' },
   { label: 'Work', href: '/#case-study' },
   { label: 'Architecture', href: '/architecture' },
@@ -51,5 +52,10 @@ export function handleNavigationEscape(
 
 /** Limits the corrected top-level landmark shell to the approved route scope. */
 export function usesCorporatePageLandmarks(pathname: string): boolean {
-  return pathname === '/architecture' || pathname.startsWith('/architecture/');
+  return (
+    pathname === '/architecture' ||
+    pathname.startsWith('/architecture/') ||
+    pathname === '/products' ||
+    pathname.startsWith('/products/')
+  );
 }
