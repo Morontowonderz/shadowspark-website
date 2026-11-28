@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Page not found | ShadowSpark — Pilot Infrastructure for African Fintech',
+  title: 'Page not found | ShadowSpark Technologies',
   description:
     'Explore ShadowSpark pilot workflows for loan intake, identity checks, compliance review, and payment recovery.',
   robots: { index: false, follow: true },

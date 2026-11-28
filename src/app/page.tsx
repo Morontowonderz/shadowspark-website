@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { marketingMetadata } from '@/lib/seo';
 import { Navigation } from "@/components/sections/Navigation";
-import { EnterpriseHero } from "@/components/sections/EnterpriseHero";
+import { CompanyHero } from "@/components/sections/CompanyHero";
 import { WhyShadowSpark } from "@/components/sections/WhyShadowSpark";
 import { SovereignDashboardPreview } from "@/components/sections/SovereignDashboardPreview";
 import { SovereignPipeline } from "@/components/sections/SovereignPipeline";
@@ -17,12 +17,12 @@ import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Footer } from "@/components/sections/Footer";
 
 const homeDescription =
-  'Explore ShadowSpark pilot workflows for loan intake, identity checks, compliance review, and payment recovery.';
+  'ShadowSpark Technologies is a product and technology company from Nigeria building Lodgist, WhatsApp AI, delivery and compliance products, plus fintech workflow pilots.';
 
 export const metadata: Metadata = {
   ...marketingMetadata(
     '/',
-    'ShadowSpark — Pilot Infrastructure for African Fintech',
+    'ShadowSpark Technologies — Software and AI products from Nigeria',
     homeDescription,
   ),
   keywords: [
@@ -43,7 +43,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-950">
       <Navigation />
-      <EnterpriseHero />
+      <CompanyHero />
       <WhyShadowSpark />
       <SovereignDashboardPreview />
       <SovereignPipeline />

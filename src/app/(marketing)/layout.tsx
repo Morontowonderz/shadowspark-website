@@ -6,11 +6,11 @@ import type { Metadata } from "next";
  */
 export const metadata: Metadata = {
   title: {
-    default: "ShadowSpark — AI Operating System for African Fintech",
+    default: "ShadowSpark Technologies — Software and AI products from Nigeria",
     template: "%s | ShadowSpark",
   },
   description:
-    "Explore ShadowSpark pilot workflows for African fintech operations.",
+    "ShadowSpark Technologies builds software and applied-AI products from Nigeria.",
 };
 
 export default function MarketingLayout({
