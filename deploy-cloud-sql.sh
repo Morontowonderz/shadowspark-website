@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+# Never commit a database password. Supply a fresh one at run time, e.g.
+#   export SHADOWSPARK_DB_PASSWORD="$(openssl rand -hex 24)"
+# (hex keeps it safe inside the postgresql:// URL below).
+: "${SHADOWSPARK_DB_PASSWORD:?Set SHADOWSPARK_DB_PASSWORD (e.g. export SHADOWSPARK_DB_PASSWORD=\"\$(openssl rand -hex 24)\") before running this script}"
+
 echo "[SHADOWSPARK] 1. Enabling Google Cloud APIs..."
 gcloud services enable sqladmin.googleapis.com compute.googleapis.com --quiet
 
@@ -16,7 +21,7 @@ echo "[SHADOWSPARK] 3. Creating Database and User..."
 gcloud sql databases create shadowspark --instance=shadowspark-db --quiet || true
 gcloud sql users create shadowspark_user \
   --instance=shadowspark-db \
-  --password="SHADOW_SPARK_SECURE_2026_!" --quiet || true
+  --password="${SHADOWSPARK_DB_PASSWORD}" --quiet || true
 
 echo "[SHADOWSPARK] 4. Authorizing Local IP for Direct Connection..."
 LOCAL_IP=$(curl -s ifconfig.me)
@@ -27,7 +32,7 @@ echo "[SHADOWSPARK] 5. Wiring Database Credentials..."
 DB_IP=$(gcloud sql instances describe shadowspark-db --format='value(ipAddresses[0].ipAddress)')
 echo "Retrieved Cloud SQL IP: $DB_IP"
 
-NEW_URL="postgresql://shadowspark_user:SHADOW_SPARK_SECURE_2026_!@${DB_IP}:5432/shadowspark?sslmode=disable"
+NEW_URL="postgresql://shadowspark_user:${SHADOWSPARK_DB_PASSWORD}@${DB_IP}:5432/shadowspark?sslmode=disable"
 
 # Safely inject into .env
 sed -i.bak -e "s|^DATABASE_URL=.*|DATABASE_URL=\"${NEW_URL}\"|" .env
