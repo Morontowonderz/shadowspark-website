@@ -68,7 +68,7 @@ const sections = [
     title: "7. Contact",
     icon: Mail,
     content:
-      "If you have any questions about our use of cookies or this Cookie Policy, please contact us at privacy@shadowspark.tech or through our WhatsApp Business line.",
+      "If you have any questions about our use of cookies or this Cookie Policy, please contact us at stephen@shadowspark-tech.com or through our WhatsApp Business line.",
   },
 ];
 
@@ -155,10 +155,10 @@ export default function CookiesPage() {
             <p className="text-sm text-zinc-400">
               Questions about our cookie usage? Contact us at{" "}
               <a
-                href="mailto:privacy@shadowspark.tech"
+                href="mailto:stephen@shadowspark-tech.com"
                 className="text-emerald-400 underline underline-offset-4 transition-colors hover:text-emerald-300"
               >
-                privacy@shadowspark.tech
+                stephen@shadowspark-tech.com
               </a>
             </p>
             <div className="mt-6">

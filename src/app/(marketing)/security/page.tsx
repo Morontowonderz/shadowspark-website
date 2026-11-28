@@ -135,10 +135,10 @@ export default function SecurityPage() {
               <p className="text-sm text-zinc-400">
                 For security concerns, contact our security team at{" "}
                 <a
-                  href="mailto:security@shadowspark.tech"
+                  href="mailto:stephen@shadowspark-tech.com"
                   className="text-emerald-400 underline underline-offset-4 transition-colors hover:text-emerald-300"
                 >
-                  security@shadowspark.tech
+                  stephen@shadowspark-tech.com
                 </a>
               </p>
             </div>

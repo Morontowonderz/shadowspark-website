@@ -89,7 +89,7 @@ const sections = [
     title: "7. Contact",
     icon: Mail,
     content:
-      "If you have questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact our Data Protection Officer at privacy@shadowspark.tech or via our WhatsApp Business line. We aim to respond to all privacy inquiries within 5 business days.",
+      "If you have questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact our Data Protection Officer at stephen@shadowspark-tech.com or via our WhatsApp Business line. We aim to respond to all privacy inquiries within 5 business days.",
   },
 ];
 
@@ -176,10 +176,10 @@ export default function PrivacyPage() {
             <p className="text-sm text-zinc-400">
               For privacy-related inquiries, contact our Data Protection Officer at{" "}
               <a
-                href="mailto:privacy@shadowspark.tech"
+                href="mailto:stephen@shadowspark-tech.com"
                 className="text-emerald-400 underline underline-offset-4 transition-colors hover:text-emerald-300"
               >
-                privacy@shadowspark.tech
+                stephen@shadowspark-tech.com
               </a>
             </p>
             <div className="mt-6">

@@ -36,7 +36,7 @@ HOW SHADOWSPARK WORKS:
 4. Deploy & Harden — zero-downtime deploys, monitoring, rate limiting, fraud detection, security hardening.
 
 CONTACT:
-- Email: hello@shadowspark.tech
+- Email: stephen@shadowspark-tech.com
 - Location: Port Harcourt, Nigeria · Remote-friendly
 - For project inquiries, direct people to the contact form on the site.
 

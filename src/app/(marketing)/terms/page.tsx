@@ -78,7 +78,7 @@ const sections = [
     title: "8. Contact Information",
     icon: Mail,
     content:
-      "For questions about these Terms or to report a violation, please contact us at legal@shadowspark.tech or through our WhatsApp Business line. We respond to all legal inquiries within 5 business days.",
+      "For questions about these Terms or to report a violation, please contact us at stephen@shadowspark-tech.com or through our WhatsApp Business line. We respond to all legal inquiries within 5 business days.",
   },
 ];
 
@@ -165,10 +165,10 @@ export default function TermsPage() {
             <p className="text-sm text-zinc-400">
               Questions about these terms? Contact our legal team at{" "}
               <a
-                href="mailto:legal@shadowspark.tech"
+                href="mailto:stephen@shadowspark-tech.com"
                 className="text-emerald-400 underline underline-offset-4 transition-colors hover:text-emerald-300"
               >
-                legal@shadowspark.tech
+                stephen@shadowspark-tech.com
               </a>
             </p>
             <div className="mt-6">

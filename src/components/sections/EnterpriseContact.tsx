@@ -76,8 +76,8 @@ export function EnterpriseContact() {
                   role="alert"
                 >
                   Couldn&apos;t send right now. Please email us at{" "}
-                  <a href="mailto:hello@shadowspark.ng" className="underline">
-                    hello@shadowspark.ng
+                  <a href="mailto:stephen@shadowspark-tech.com" className="underline">
+                    stephen@shadowspark-tech.com
                   </a>
                   .
                 </p>
