@@ -59,3 +59,40 @@ export async function initiateTransfer(
   console.log("[Paystack:transfer] Initiated transfer %s for %d kobo", reference, amountKobo);
   return { transferCode: data.data.transfer_code, reference };
 }
+
+export type PaystackTransaction = {
+  status: string;
+  reference: string;
+  amount: number;
+  currency: string;
+};
+
+/**
+ * Looks up a transaction on Paystack's own API (server-side, secret key).
+ * This is the only trustworthy source for whether a charge succeeded and for
+ * how much: anything the browser reports can be forged.
+ * Throws when the secret key is missing or Paystack does not confirm the lookup.
+ */
+export async function verifyPaystackTransaction(reference: string): Promise<PaystackTransaction> {
+  const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (!secret) {
+    throw new Error("PAYSTACK_SECRET_KEY is not configured");
+  }
+
+  const res = await fetch(`${BASE}/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+    cache: "no-store",
+  });
+  const body = await res.json().catch(() => null);
+
+  if (!res.ok || !body?.status || !body.data) {
+    throw new Error(`Paystack verification failed (HTTP ${res.status})`);
+  }
+
+  return {
+    status: String(body.data.status ?? ""),
+    reference: String(body.data.reference ?? ""),
+    amount: Number(body.data.amount),
+    currency: String(body.data.currency ?? ""),
+  };
+}

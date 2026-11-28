@@ -1,5 +1,10 @@
 "use server";
 import { prisma } from "@/lib/prisma";
+import { verifyPaystackTransaction } from "@/lib/payments/paystack";
+
+// $1 demo deposit, in the smallest currency unit (must match the checkout page).
+const DEMO_DEPOSIT_MINOR_UNITS = 100;
+const REFERENCE_PATTERN = /^[A-Za-z0-9_.=-]{1,128}$/;
 
 export async function processCheckout(leadId: string, data: { 
   companyName: string; 
@@ -44,13 +49,56 @@ export async function getLeadForPayment(leadId: string) {
   return lead;
 }
 
+/**
+ * Records a demo-deposit payment only after Paystack itself confirms it.
+ * Callable from the browser (server action), so nothing the caller sends is
+ * trusted: the reference must belong to this lead and Paystack must report a
+ * successful charge of at least the deposit amount.
+ */
 export async function verifyPayment(leadId: string, reference: string) {
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return { success: false, error: "Payments are currently disabled." };
+  }
+
+  if (
+    typeof leadId !== "string" ||
+    !leadId ||
+    typeof reference !== "string" ||
+    !REFERENCE_PATTERN.test(reference) ||
+    !reference.startsWith(`shadowspark_${leadId}_`)
+  ) {
+    return { success: false, error: "Invalid payment reference." };
+  }
+
   try {
-    // Ideally verify via Paystack API using the reference here.
-    // For now, we update the lead and record the payment.
+    const existing = await prisma.payment.findUnique({ where: { reference } });
+    if (existing) {
+      if (existing.leadId === leadId && existing.status === "success") {
+        return { success: true };
+      }
+      return { success: false, error: "Payment could not be verified." };
+    }
+
+    const transaction = await verifyPaystackTransaction(reference);
+    if (
+      transaction.status !== "success" ||
+      transaction.reference !== reference ||
+      !Number.isInteger(transaction.amount) ||
+      transaction.amount < DEMO_DEPOSIT_MINOR_UNITS
+    ) {
+      console.warn("[VERIFY PAYMENT] Paystack did not confirm a valid deposit", {
+        leadId,
+        reference,
+        status: transaction.status,
+        amount: transaction.amount,
+        currency: transaction.currency,
+      });
+      return { success: false, error: "Payment could not be verified." };
+    }
+
     await prisma.payment.create({
       data: {
-        amount: 100, // $1 Demo Deposit (in kobo)
+        amount: transaction.amount,
         status: "success",
         reference,
         leadId,
@@ -68,8 +116,13 @@ export async function verifyPayment(leadId: string, reference: string) {
     await prisma.systemEvent.create({
       data: {
         type: "PAYMENT_SUCCESS",
-        message: `Semantic Engine payment successful for lead ${leadId}`,
-        metadata: { leadId, reference }
+        message: `Semantic Engine payment verified with Paystack for lead ${leadId}`,
+        metadata: {
+          leadId,
+          reference,
+          amount: transaction.amount,
+          currency: transaction.currency,
+        }
       }
     });
 

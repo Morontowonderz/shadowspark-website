@@ -34,7 +34,7 @@ export default function CheckoutPage() {
   const paystackConfig = {
     reference: `shadowspark_${leadId}_${new Date().getTime()}`,
     email: leadEmail || "lead@example.com",
-    amount: 100, // $1 Demo Deposit (in kobo)
+    amount: 100, // $1 Demo Deposit (in kobo); keep in sync with DEMO_DEPOSIT_MINOR_UNITS in checkout-actions
     publicKey: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "",
   };
 
@@ -56,7 +56,9 @@ export default function CheckoutPage() {
           alert("Payment successful! Reserving your environment...");
           router.push(`/demo/${leadId}`); // or a dedicated success page
         } else {
-          alert("Payment verified, but there was an error updating your status.");
+          alert(
+            `${result.error ?? "We could not confirm your payment."} If you were charged, please contact us and we will sort it out.`
+          );
           setProcessing(false);
         }
       }, 
