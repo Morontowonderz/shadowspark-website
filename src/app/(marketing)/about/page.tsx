@@ -1,188 +1,240 @@
 import type { Metadata } from "next";
-import { marketingMetadata } from '@/lib/seo';
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
+
+import { TrustSignals } from "@/components/marketing/TrustSignals";
+import { Footer } from "@/components/sections/Footer";
+import { Navigation } from "@/components/sections/Navigation";
+import { company, practiceAreas, principles } from "@/lib/company";
+import { marketingMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = marketingMetadata(
-  '/about',
-  'About',
-  'Learn why ShadowSpark is developing pilot workflow infrastructure for African fintech teams.',
-  '/hero/about-visual.png',
+  "/about",
+  "About",
+  "ShadowSpark Technologies is an independent, founder-led product and technology company from Nigeria, building its own products and applied-AI systems.",
+  "/hero/about-visual.png",
 );
 
-import Link from "next/link";
-import {
-  ArrowLeft,
-  Target,
-  BookOpen,
-  Zap,
-  Shield,
-  Cpu,
-  MapPin,
-} from "lucide-react";
-import { BookDemoButton } from "@/components/book-demo-button";
-
-// ── Types ─────────────────────────────────────────────────────────────────
-
-type ValueProp = {
-  icon: typeof Zap;
-  title: string;
-  description: string;
-};
-
-// ── Data ──────────────────────────────────────────────────────────────────
-
-const valueProps: ValueProp[] = [
+const portfolio = [
   {
-    icon: Cpu,
-    title: "Pilot Workflow Scope",
-    description:
-      "Example workflows cover loan intake, identity checks, disbursement review, and recovery coordination.",
+    name: "Lodgist",
+    line: "Property discovery, listing and management for Nigerian cities.",
+    status: "Live",
   },
   {
-    icon: Shield,
-    title: "Regulation-Aware Design",
-    description:
-      "Pilot controls can be mapped to applicable NDPA, CBN, SEC, and FIRS requirements during discovery.",
+    name: "ChatForge",
+    line: "A WhatsApp AI sales rep for Nigerian businesses, in English and Pidgin.",
+    status: "In development",
   },
   {
-    icon: Zap,
-    title: "Staged Deployment",
-    description:
-      "Each pilot defines its integrations, review gates, delivery timing, and service expectations before launch.",
+    name: "ShadowSpark Delivery",
+    line: "Food, parcel, marketplace and fleet delivery products sharing one AI toolkit.",
+    status: "Prototype",
   },
-];
+  {
+    name: "Compliance Review",
+    line: "Read-only exception briefs for compliance reviewers.",
+    status: "Pilot",
+  },
+] as const;
 
-// ── Page ───────────────────────────────────────────────────────────────────
-
+/** About ShadowSpark Technologies: company, founder, portfolio and principles. */
 export default function AboutPage() {
+  const initials = company.founder.name
+    .split(" ")
+    .map((part) => part[0])
+    .join("");
+
   return (
-    <main className="bg-obsidian min-h-screen font-sans text-zinc-400 selection:bg-emerald-500/30">
-      {/* ── Hero Section ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-zinc-800 px-6 pb-16 pt-28">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-1/3 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/5 blur-[200px]" />
-          <div className="absolute right-0 top-0 h-[300px] w-[300px] rounded-full bg-gold-500/3 blur-[160px]" />
+    <div className="min-h-screen bg-slate-950">
+      <Navigation />
+
+      <section className="relative overflow-hidden border-b border-white/5 bg-[#0B1B2B] py-20 sm:py-28">
+        <div
+          className="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        >
+          <div className="absolute -top-40 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-[#FF6F3C]/10 blur-[140px]" />
         </div>
-
-        <div className="relative z-10 mx-auto max-w-4xl">
-          <Link
-            href="/"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-emerald-400"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Link>
-
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 px-5 py-2 text-[11px] font-mono tracking-[0.22em] text-emerald-400 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            ABOUT
-          </div>
-
-          <h1 className="font-display mt-6 text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
-            About ShadowSpark
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#FF6F3C]">
+            About
+          </p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            A product company, built in Nigeria.
           </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-400">
-            Developing a pilot-stage workflow platform for African fintech operations.
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            {company.summary}
           </p>
         </div>
       </section>
 
-      {/* ── Content ────────────────────────────────────────────────── */}
-      <section className="px-6 py-16">
-        <div className="mx-auto max-w-4xl">
-          <article className="space-y-12">
-            {/* ── Our Mission ──────────────────────────────────────── */}
-            <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 transition-colors hover:border-zinc-700/50">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10">
-                  <Target className="h-5 w-5 text-emerald-400" />
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-xl font-semibold text-zinc-100">Our Mission</h2>
-                  <p className="mt-4 text-sm leading-7 text-zinc-400">
-                    To help African lending teams evaluate automation with explicit human
-                    review, compliance mapping, and measurable pilot criteria.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* ── Our Story ────────────────────────────────────────── */}
-            <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 transition-colors hover:border-zinc-700/50">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10">
-                  <BookOpen className="h-5 w-5 text-emerald-400" />
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-xl font-semibold text-zinc-100">Our Story</h2>
-                  <p className="mt-4 text-sm leading-7 text-zinc-400">
-                    ShadowSpark is developing example loan-origination, identity-check,
-                    and recovery workflows for an African fintech pilot program. The
-                    program is currently exploratory rather than a claim of production use.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* ── What Sets Us Apart ───────────────────────────────── */}
-            <section>
-              <h2 className="mb-8 text-xl font-semibold text-zinc-100">What Sets Us Apart</h2>
-              <div className="grid gap-6 sm:grid-cols-3">
-                {valueProps.map((prop) => {
-                  const Icon = prop.icon;
-                  return (
-                    <div
-                      key={prop.title}
-                      className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 transition-colors hover:border-zinc-700/50"
-                    >
-                      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10">
-                        <Icon className="h-5 w-5 text-emerald-400" />
-                      </div>
-                      <h3 className="mb-2 text-base font-semibold text-zinc-100">
-                        {prop.title}
-                      </h3>
-                      <p className="text-sm leading-6 text-zinc-400">{prop.description}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* ── Our Presence ─────────────────────────────────────── */}
-            <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 transition-colors hover:border-zinc-700/50">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10">
-                  <MapPin className="h-5 w-5 text-emerald-400" />
-                </div>
-                <div className="flex-1">
-                  <h2 className="text-xl font-semibold text-zinc-100">Our Presence</h2>
-                  <p className="mt-4 text-sm leading-7 text-zinc-400">
-                    The current example materials focus on Nigerian lending workflows.
-                    Requirements for other African markets would be evaluated during discovery.
-                  </p>
-                </div>
-              </div>
-            </section>
-          </article>
-
-          {/* ── Bottom CTA ─────────────────────────────────────────── */}
-          <div className="mt-16 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center">
-            <p className="text-sm text-zinc-400">
-              Ready to explore a ShadowSpark pilot?
-            </p>
-            <div className="mt-6">
-              <BookDemoButton
-                location="about_page_cta"
-                className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-6 py-3 text-sm font-bold uppercase tracking-widest text-emerald-400 backdrop-blur-md transition-colors hover:bg-emerald-500/20"
+      <section aria-labelledby="about-what-we-do" className="py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="about-what-we-do"
+            className="text-3xl font-bold tracking-tight text-white"
+          >
+            What we do
+          </h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {practiceAreas.map((area) => (
+              <div
+                key={area.title}
+                className="flex flex-col rounded-2xl border border-white/10 bg-[#0B1B2B]/60 p-6"
               >
-                Book a Demo
-              </BookDemoButton>
-            </div>
+                <div
+                  aria-hidden="true"
+                  className="h-1 w-10 rounded-full bg-[#FF6F3C]"
+                />
+                <h3 className="mt-5 text-lg font-semibold text-white">
+                  {area.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+                  {area.body}
+                </p>
+                <Link
+                  href={area.href}
+                  className="mt-6 inline-flex items-center gap-2 rounded text-sm font-semibold text-[#FF6F3C] hover:text-[#ff8a60] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6F3C]"
+                >
+                  {area.cta}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       </section>
-    </main>
+
+      <section
+        aria-labelledby="about-founder"
+        className="border-y border-white/5 bg-[#0B1B2B]/40 py-16 sm:py-20"
+      >
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[auto_1fr] lg:items-center lg:px-8">
+          <div
+            aria-hidden="true"
+            className="flex h-28 w-28 items-center justify-center rounded-2xl border border-[#FF6F3C]/30 bg-gradient-to-br from-[#FF6F3C]/20 to-[#1ABC9C]/10 text-3xl font-extrabold text-white"
+          >
+            {initials}
+          </div>
+          <div>
+            <h2
+              id="about-founder"
+              className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-400"
+            >
+              Founder
+            </h2>
+            <p className="mt-3 text-2xl font-bold text-white">
+              {company.founder.name}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#1ABC9C]">
+              {company.founder.role} · {company.founder.focus}
+            </p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
+              {company.founder.bio}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-portfolio" className="py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <h2
+              id="about-portfolio"
+              className="text-3xl font-bold tracking-tight text-white"
+            >
+              Our portfolio
+            </h2>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 rounded text-sm font-semibold text-[#FF6F3C] hover:text-[#ff8a60] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6F3C]"
+            >
+              All products
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+          <ul className="mt-8 divide-y divide-white/5 rounded-2xl border border-white/10">
+            {portfolio.map((item) => (
+              <li
+                key={item.name}
+                className="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:gap-6"
+              >
+                <p className="w-56 flex-none font-semibold text-white">
+                  {item.name}
+                </p>
+                <p className="flex-1 text-sm text-slate-400">{item.line}</p>
+                <span className="flex-none text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  {item.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="https://lodgist.online"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics="about-open-lodgist"
+            className="mt-6 inline-flex items-center gap-2 rounded text-sm text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6F3C]"
+          >
+            See Lodgist live at lodgist.online
+            <ExternalLink aria-hidden="true" className="h-4 w-4" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="about-principles"
+        className="border-t border-white/5 py-16 sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2
+            id="about-principles"
+            className="text-3xl font-bold tracking-tight text-white"
+          >
+            How we work
+          </h2>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {principles.map((principle) => (
+              <div
+                key={principle.title}
+                className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
+              >
+                <h3 className="text-base font-semibold text-white">
+                  {principle.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                  {principle.body}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <TrustSignals className="mt-16 border-t border-white/10 pt-10" />
+
+          <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#FF6F3C]/30 bg-gradient-to-r from-[#0B1B2B] to-slate-950 p-8 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-lg font-semibold text-white">
+                Working on something similar?
+              </p>
+              <p className="mt-1 text-sm text-slate-400">
+                Tell us about it and we will reply by email.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              data-analytics="about-contact"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6F3C] px-6 py-3 text-sm font-bold text-[#0B1B2B] transition-colors hover:bg-[#ff8a60] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6F3C] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none"
+            >
+              Talk to us
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
   );
 }

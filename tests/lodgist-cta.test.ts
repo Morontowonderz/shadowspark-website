@@ -42,11 +42,11 @@ describe('Lodgist deep-link CTA', () => {
   it('sits with the marketing homepage hero actions', async () => {
     const [home, hero] = await Promise.all([
       readFile(path.join(repositoryRoot, 'src/app/page.tsx'), 'utf8'),
-      readFile(path.join(repositoryRoot, 'src/components/sections/EnterpriseHero.tsx'), 'utf8'),
+      readFile(path.join(repositoryRoot, 'src/components/sections/CompanyHero.tsx'), 'utf8'),
     ]);
 
-    expect(home).toContain('<EnterpriseHero />');
+    expect(home).toContain('<CompanyHero />');
     expect(hero).toContain('<LodgistCta location="home_hero" />');
-    expect(hero).toContain('Book a Demo');
+    expect(hero).toContain('Explore our products');
   });
 });
