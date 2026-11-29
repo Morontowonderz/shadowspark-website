@@ -74,13 +74,13 @@ export type PaystackTransaction = {
  * Throws when the secret key is missing or Paystack does not confirm the lookup.
  */
 export async function verifyPaystackTransaction(reference: string): Promise<PaystackTransaction> {
-  const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
-  if (!secret) {
+  const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (!secretKey) {
     throw new Error("PAYSTACK_SECRET_KEY is not configured");
   }
 
   const res = await fetch(`${BASE}/transaction/verify/${encodeURIComponent(reference)}`, {
-    headers: { Authorization: `Bearer ${secret}` },
+    headers: { Authorization: `Bearer ${secretKey}` },
     cache: "no-store",
   });
   const body = await res.json().catch(() => null);

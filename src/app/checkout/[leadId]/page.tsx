@@ -12,7 +12,7 @@ export default function CheckoutPage() {
   const leadId = typeof params.leadId === 'string' ? params.leadId : Array.isArray(params.leadId) ? params.leadId[0] : '';
 
   const [leadEmail, setLeadEmail] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(leadId));
   const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
@@ -26,8 +26,6 @@ export default function CheckoutPage() {
         })
         .catch(console.error)
         .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
     }
   }, [leadId]);
 
@@ -47,9 +45,9 @@ export default function CheckoutPage() {
     }
     
     initializePayment({ 
-      onSuccess: async (reference: any) => {
+      onSuccess: async (reference: string | { reference?: string; trans?: string }) => {
         setProcessing(true);
-        const refId = typeof reference === 'string' ? reference : reference.reference || reference.trans;
+        const refId = typeof reference === 'string' ? reference : reference.reference || reference.trans || "";
         const result = await verifyPayment(leadId, refId);
         
         if (result.success) {
