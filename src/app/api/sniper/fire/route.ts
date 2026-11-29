@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
-import { EmailTemplate } from "@/components/email/EmailTemplate";
 import { hasValidBearerToken } from "@/lib/auth/bearer-token";
 
 export const dynamic = "force-dynamic";

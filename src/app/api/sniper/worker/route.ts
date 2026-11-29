@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         throw new Error(`Scrape returned missing markdown`);
       }
       markdown = scrapeResult.markdown;
-    } catch (scrapeError: any) {
+    } catch (scrapeError) {
       console.error(`[LETHAL WORKER] Scrape failed for ${target.domain}:`, scrapeError);
       await prisma.sniperTarget.update({
         where: { id: targetId },
@@ -74,7 +74,7 @@ ${markdown.substring(0, 20000)} // Truncate to fit context window
       
       const result = await model.generateContent(prompt);
       draftEmail = result.response.text().trim();
-    } catch (llmError: any) {
+    } catch (llmError) {
       console.error(`[LETHAL WORKER] Gemini analysis failed for ${target.domain}:`, llmError);
       await prisma.sniperTarget.update({
         where: { id: targetId },
