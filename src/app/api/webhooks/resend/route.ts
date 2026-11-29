@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
-  const secret = process.env.RESEND_WEBHOOK_SECRET;
-  if (!secret?.trim()) {
+  const signingSecret = process.env.RESEND_WEBHOOK_SECRET;
+  if (!signingSecret?.trim()) {
     console.error('[Resend Webhook] RESEND_WEBHOOK_SECRET is not configured; rejecting webhook');
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
   }
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       timestamp: req.headers.get('svix-timestamp'),
       signature: req.headers.get('svix-signature'),
     },
-    secret,
+    signingSecret,
   );
   if (!verified) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
