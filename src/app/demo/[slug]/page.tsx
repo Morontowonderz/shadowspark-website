@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BookDemoButton } from "@/components/book-demo-button";
-import AssistantBubble from "@/components/ui/AssistantBubble";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { ContextualFooter } from "@/components/ui/ContextualFooter";
 import { Spotlight } from "@/components/ui/Spotlight";
@@ -560,7 +559,6 @@ export default async function DemoPreviewPage({ params }: DemoPageProps) {
         </section>
       </main>
 
-      <AssistantBubble slug={slug} />
     </Vortex>
   );
 }

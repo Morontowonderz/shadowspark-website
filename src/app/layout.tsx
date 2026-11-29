@@ -12,7 +12,7 @@ import {
   ORGANIZATION_DESCRIPTION,
   organizationJsonLd,
 } from '@/lib/seo';
-import ChatWidget from "@/components/ChatWidget";
+import TawkChat from "@/components/chat/TawkChat";
 import { CalendlyProvider } from "@/components/calendly-modal";
 import { MetaPixel } from "@/components/meta-pixel";
 import { GoogleAnalytics } from "@/components/google-analytics";
@@ -91,7 +91,7 @@ export default function RootLayout({
           </a>
           <RootPageFrame>{children}</RootPageFrame>
           <Toaster theme="dark" position="bottom-right" />
-          <ChatWidget />
+          <TawkChat />
           <GoogleAnalytics />
         </CalendlyProvider>
       </body>
