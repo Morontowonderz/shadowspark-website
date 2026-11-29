@@ -113,7 +113,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-400">
-            Governing the use of ShadowSpark Technologies' sovereign compliance platform
+            Governing the use of ShadowSpark Technologies&apos; sovereign compliance platform
           </p>
           <p className="mt-4 text-sm text-zinc-600">
             Last updated: April 2026
