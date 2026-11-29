@@ -22,6 +22,7 @@ const sections = [
       "Business Data — Company registration details, director information, beneficial ownership structures, financial records, and compliance documentation required for regulatory reporting to SEC, CBN, and FIRS.",
       "Usage Data — Platform interaction data, including login timestamps, feature usage patterns, API call logs, and performance metrics. This data helps us optimize the platform and improve user experience.",
       "Website Analytics — We use Google Analytics to collect anonymous, aggregated usage statistics about visits to our public website.",
+      "Live Chat — Tawk.to powers the support widget across our website. When the widget loads, Tawk.to receives technical visitor information such as your IP address, browser details and page URL. Messages and contact details you choose to enter in chat are processed by Tawk.to to provide support. Account names, emails, authentication tokens and website form contents are not automatically supplied by our integration. Do not share passwords, payment details or sensitive documents in chat. Tawk.to privacy information: https://www.tawk.to/privacy-policy/.",
       "Communication Data — Records of communications via WhatsApp, email, and in-platform messaging for compliance auditing and support purposes.",
     ],
   },
@@ -127,7 +128,7 @@ export default function PrivacyPage() {
             How ShadowSpark collects, uses, and protects your data
           </p>
           <p className="mt-4 text-sm text-zinc-600">
-            Last updated: April 2026
+            Last updated: November 2026
           </p>
         </div>
       </section>

@@ -39,6 +39,7 @@ const sections = [
       "Session Cookies — Temporary cookies that expire when you close your browser. Used for authentication and session management. Duration: Session only.",
       "Persistent Cookies — These cookies remain on your device for a set period or until you delete them. Used to remember your preferences and login status. Duration: Up to 12 months.",
       "Analytics Cookies — Set by our analytics providers to collect aggregated usage data. These cookies do not identify you personally. Duration: Up to 24 months.",
+      "Live Chat Storage — Tawk.to may use cookies and browser storage to recognize a visitor and maintain support chat sessions when its widget loads. This is third-party functional storage; blocking Tawk.to in your browser may disable live chat without preventing you from browsing the website. Provider details: https://www.tawk.to/privacy-policy/.",
       "Preference Cookies — Store your settings and customization choices. Duration: Up to 12 months.",
     ],
   },
@@ -54,7 +55,7 @@ const sections = [
     title: "5. Third-Party Cookies",
     icon: Globe,
     content:
-      "We may allow carefully selected third-party service providers to set cookies on the Platform for analytics and performance monitoring purposes. These third parties include analytics platforms and infrastructure monitoring services. These third parties are contractually obligated to use your data only for the purposes specified by ShadowSpark and in accordance with applicable data protection laws. We do not allow advertising or tracking cookies from third-party advertisers on the Platform.",
+      "We may allow carefully selected third-party service providers to set cookies on the Platform for analytics, performance monitoring and live support purposes. These third parties include analytics platforms, infrastructure monitoring services and Tawk.to live chat, which loads across website pages to provide support. These third parties are contractually obligated to use your data only for the purposes specified by ShadowSpark and in accordance with applicable data protection laws. We do not allow advertising or tracking cookies from third-party advertisers on the Platform.",
   },
   {
     id: "updates",
@@ -106,7 +107,7 @@ export default function CookiesPage() {
             How ShadowSpark uses cookies and similar technologies
           </p>
           <p className="mt-4 text-sm text-zinc-600">
-            Last updated: April 2026
+            Last updated: November 2026
           </p>
         </div>
       </section>
