@@ -22,7 +22,7 @@
     "worker:lead": "tsx src/workers/lead-worker.ts",
     "worker:sniper": "tsx src/workers/sniper-worker.ts",
     "engine:crawl": "tsx --env-file=.env scripts/crawl-competitors.ts",
-    "engine:embed": "tsx --env-file=.env scripts/generate-embeddings.ts",
+    "engine:embed": "tsx --env-file=.env.local scripts/generate-embeddings.ts",
     "engine:sync": "npm run engine:crawl && npm run engine:embed",
     "seed:hnw": "tsx --env-file=.env scripts/seed-hnw-leads.ts",
     "seed:rwa": "tsx --env-file=.env scripts/seed-rwa-assets.ts"

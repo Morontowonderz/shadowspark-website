@@ -18,14 +18,14 @@ declare global {
   }
 }
 
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-XXXXXXXXXX";
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 /**
  * Tracks a page view in GA4.
  * Should be called on route changes (e.g., in a useEffect or Router event).
  */
 export function trackPageView(url: string): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (!GA_MEASUREMENT_ID || typeof window === "undefined" || typeof window.gtag !== "function") return;
 
   window.gtag("config", GA_MEASUREMENT_ID, {
     page_path: url,
@@ -48,7 +48,7 @@ export function trackEvent(
   label?: string,
   value?: number,
 ): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (!GA_MEASUREMENT_ID || typeof window === "undefined" || typeof window.gtag !== "function") return;
 
   window.gtag("event", action, {
     event_category: category,
@@ -64,7 +64,7 @@ export function trackEvent(
  * @param value - Optional monetary value of the conversion
  */
 export function trackConversion(name: string, value?: number): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (!GA_MEASUREMENT_ID || typeof window === "undefined" || typeof window.gtag !== "function") return;
 
   window.gtag("event", "conversion", {
     send_to: `${GA_MEASUREMENT_ID}/${name}`,

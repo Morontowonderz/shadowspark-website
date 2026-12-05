@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { semanticSearch } from "@/lib/knowledge/embedding-store";
 
 interface KnowledgeChunk {
   url: string;
@@ -58,8 +59,11 @@ export function retrieveCompetitiveContext(query: string): string {
   }
 }
 
-// Placeholder for future embedding-based retrieval
 export async function retrieveWithEmbeddings(query: string): Promise<string> {
-  // TODO: replace with pgvector similarity search
+  if (!query.trim()) return '';
+
+  const results = await semanticSearch(query);
+  if (results.length > 0) return results.join('\n\n---\n\n');
+
   return retrieveCompetitiveContext(query);
 }

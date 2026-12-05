@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/prisma";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
 import { semanticSearchCache } from "@/lib/knowledge/cache";
+import { embedQuery } from "@/lib/knowledge/neon-embeddings";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-const model = genAI.getGenerativeModel({ model: "text-embedding-004" });
+type KnowledgeEmbeddingSearchRow = {
+  text: string;
+  source: string;
+  type: string;
+  similarity: number;
+};
 
 export async function semanticSearch(
   query: string,
@@ -16,15 +19,14 @@ export async function semanticSearch(
   }
 
   try {
-    const embedResult = await model.embedContent(query);
-    const vector = embedResult.embedding.values;
+    const vector = await embedQuery(query);
     const vectorStr = `[${vector.join(",")}]`;
 
-    const results = await prisma.$queryRaw<any[]>`
+    const results = await prisma.$queryRaw<KnowledgeEmbeddingSearchRow[]>`
       SELECT text, source, type,
              1 - (embedding <=> ${vectorStr}::vector) AS similarity
       FROM "KnowledgeEmbedding"
-      ORDER BY similarity DESC
+      ORDER BY embedding <=> ${vectorStr}::vector
       LIMIT ${limit}
     `;
     const formattedResults = results.map((r) => `[Source: ${r.source} | ${r.type}]\n${r.text}`);

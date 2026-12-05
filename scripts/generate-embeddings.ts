@@ -3,24 +3,16 @@ import path from 'path';
 import { PrismaClient } from '../src/generated/prisma/client/index.js';
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { embedDocuments } from '../src/lib/knowledge/neon-embeddings.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   throw new Error("DATABASE_URL is not set");
 }
 
-const geminiApiKey = process.env.GEMINI_API_KEY;
-if (!geminiApiKey) {
-  throw new Error("GEMINI_API_KEY is not set");
-}
-
 const pool = new pg.Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
-
-const genAI = new GoogleGenerativeAI(geminiApiKey);
-const model = genAI.getGenerativeModel({ model: 'gemini-embedding-001' });
 const MIN_CHUNK_SIZE = 400;
 const MAX_CHUNK_SIZE = 500;
 const CHUNK_OVERLAP = 100;
@@ -39,11 +31,6 @@ interface KnowledgeSegment {
   url?: string;
   type: string;
   text: string;
-}
-
-async function embed(text: string): Promise<number[]> {
-  const result = await model.embedContent(text);
-  return result.embedding.values;
 }
 
 function splitIntoOverlappingSegments(text: string): string[] {
@@ -160,7 +147,7 @@ async function insertSegment(segment: KnowledgeSegment, vectorStr: string, colum
 async function main() {
   const dataPath = path.join(process.cwd(), 'data', 'firecrawl-knowledge.json');
   const raw = await fs.readFile(dataPath, 'utf-8');
-  let chunks: Chunk[] = JSON.parse(raw);
+  const chunks: Chunk[] = JSON.parse(raw);
   
   // LIMIT for demonstration
   
@@ -171,16 +158,22 @@ async function main() {
   try {
     const stats = await fs.stat(dataPath);
     crawledAt = stats.mtime.toISOString();
-  } catch (e) {
+  } catch {
     crawledAt = new Date().toISOString();
   }
   
   console.log(`Embedding ${segments.length} segments from ${chunks.length} source chunks...`);
 
+  const vectors = await embedDocuments(segments.map((segment) => segment.text));
   let success = 0;
-  for (const segment of segments) {
+  for (let index = 0; index < segments.length; index++) {
+    const segment = segments[index];
+    const vector = vectors[index];
+    if (!segment || !vector) {
+      throw new Error(`Missing embedding for segment ${index}`);
+    }
+
     try {
-      const vector = await embed(segment.text);
       const vectorStr = `[${vector.join(',')}]`;
       await insertSegment(segment, vectorStr, columns, crawledAt);
       success++;
