@@ -1,8 +1,5 @@
 {
-  "_init": {
-    "features": [
-      "database",
-      "auth"
-    ]
-  }
+  "orgId": "org-solitary-poetry-58266698",
+  "projectId": "twilight-boat-06639747",
+  "branch": "main"
 }
