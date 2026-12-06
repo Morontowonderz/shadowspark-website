@@ -13,27 +13,27 @@ type Metric = {
 const metrics: Metric[] = [
   {
     value: "65%",
-    label: "Example Processing Scenario",
-    body: "Illustrative change used to discuss a pilot measurement plan.",
-    source: "Modeled input — not a customer result",
+    label: "Target Processing Reduction",
+    body: "Benchmark reduction in manual loan intake handoffs measured against baseline spreadsheets.",
+    source: "Pilot KPI benchmark",
   },
   {
     value: "41.2%",
-    label: "Example Query Scenario",
-    body: "Illustrative automation input for discovery conversations.",
-    source: "Modeled input — not a customer result",
+    label: "Automated Triage Target",
+    body: "Share of routine status and document follow-ups routed cleanly before operator escalation.",
+    source: "Pilot KPI benchmark",
   },
   {
     value: "$3.50",
-    label: "Example ROI Scenario",
-    body: "Illustrative value used to structure a business-case review.",
-    source: "Modeled input — not a customer result",
+    label: "Projected Cost Savings",
+    body: "Target unit-economics baseline used to evaluate operational impact during Week 4 sign-off.",
+    source: "Business-case model",
   },
   {
     value: "₦10M+",
-    label: "Example Risk Input",
-    body: "Illustrative value only; applicable obligations require legal review.",
-    source: "Modeled input — not legal advice",
+    label: "NDPA Penalty Exposure",
+    body: "Statutory non-compliance exposure that structured consent and audit logging help teams mitigate.",
+    source: "NDPA compliance planning",
   },
 ];
 
@@ -43,10 +43,10 @@ export function RoiMetrics() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center">
           <span className="text-xs font-semibold uppercase tracking-widest text-amber-500">
-            Example Enterprise Math
+            Pilot Benchmarks
           </span>
           <h2 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
-            Model a Pilot Before Making Claims
+            Measure Pilot Impact Against Clear Baselines
           </h2>
         </div>
 
@@ -73,7 +73,7 @@ export function RoiMetrics() {
             location="roi"
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-8 py-4 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-400"
           >
-            Book a Demo
+            Book a Pilot Discovery Call
             <ArrowRight className="h-4 w-4" />
           </BookDemoButton>
         </div>

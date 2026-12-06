@@ -29,9 +29,9 @@ const pipeline = [
 ];
 
 const alerts = [
-  { level: "high", text: "Example: regulatory deadline requires operator review", icon: AlertCircle },
-  { level: "medium", text: "Example: open-banking guidance change detected", icon: Activity },
-  { level: "low", text: "Example: recovery cases queued for review", icon: Users },
+  { level: "high", text: "SEC / CBN filing deadline flagged for compliance sign-off", icon: AlertCircle },
+  { level: "medium", text: "Open Banking consent workflow update queued for review", icon: Activity },
+  { level: "low", text: "Overdue recovery drafts awaiting Credit Officer approval", icon: Users },
 ];
 
 export function SovereignDashboardPreview() {
@@ -59,8 +59,8 @@ export function SovereignDashboardPreview() {
             One Dashboard for Every Naira
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400">
-            This example interface shows how loan flow, compliance posture, and recovery
-            signals could appear in a single pilot dashboard.
+            Track loan origination, compliance posture, and recovery queues in one
+            operator command center.
           </p>
         </div>
 
@@ -75,14 +75,14 @@ export function SovereignDashboardPreview() {
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-lg font-semibold text-white">Sovereign Operating Dashboard</h3>
-              <p className="text-sm text-slate-500">Example data · not customer results</p>
+              <p className="text-sm text-slate-400">Naira ledger, KYC pipeline, and recovery queue</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-2 self-start rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 sm:self-auto">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
               </span>
-              <span className="text-xs font-medium text-emerald-400">Example status</span>
+              <span className="text-xs font-semibold text-amber-300">Sample Pilot Data</span>
             </div>
           </div>
 

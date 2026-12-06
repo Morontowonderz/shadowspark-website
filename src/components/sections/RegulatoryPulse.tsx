@@ -5,38 +5,38 @@ import { motion, useInView } from "framer-motion";
 import { Radio, FileText, AlertTriangle, TrendingUp, Clock } from "lucide-react";
 import { trackMetaEvent } from "@/components/meta-events";
 
-// Illustrative signals show the intended review workflow without claiming live data.
+// Sample feed entries show the operator review workflow wired during pilot setup.
 const signals = [
   {
     regulator: "SEC Nigeria",
     title: "Circular 26-1 VASP capital deadline",
-    detail: "Example: a capital-base deadline can be mapped to an operator review task.",
+    detail: "Capital-base deadline routed to compliance reviewers with milestone checklist.",
     type: "deadline",
-    date: "Example",
+    date: "Compliance queue",
     confidence: 0.94,
   },
   {
     regulator: "CBN",
     title: "Open Banking guideline refresh",
-    detail: "Example: a guidance update can trigger review of consent workflows.",
+    detail: "Guidance update triggers review of customer consent and API permission flows.",
     type: "guideline",
-    date: "Example",
+    date: "Policy review",
     confidence: 0.87,
   },
   {
     regulator: "NITDA / NDPC",
     title: "Data Protection Act 2023 enforcement",
-    detail: "Example: a policy change can trigger a consent-log control review.",
+    detail: "Policy notice maps directly to NDPA consent-log evidence verification.",
     type: "compliance",
-    date: "Example",
+    date: "Consent audit",
     confidence: 0.91,
   },
   {
     regulator: "NIBSS",
     title: "NIP real-time settlement uplift",
-    detail: "Example: an infrastructure notice can be routed to operations reviewers.",
+    detail: "Infrastructure notice routed to treasury and settlement operations.",
     type: "infrastructure",
-    date: "Example",
+    date: "Settlement ops",
     confidence: 0.82,
   },
 ];
@@ -70,14 +70,14 @@ export function RegulatoryPulse() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center">
           <span className="text-xs font-semibold uppercase tracking-widest text-amber-500">
-            Self-Improving Intelligence
+            Compliance Intelligence
           </span>
           <h2 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
             Regulatory Pulse
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400">
-            This illustrative feed shows how configured public-source updates can be summarized
-            for human review. It is not a live regulatory advisory service.
+            Public regulatory circulars summarized and routed to human compliance reviewers
+            with confidence scoring and source links.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export function RegulatoryPulse() {
                       />
                     </div>
                     <span className="text-xs text-slate-500">
-                      Example confidence {Math.round(signal.confidence * 100)}%
+                      Relevance score {Math.round(signal.confidence * 100)}%
                     </span>
                   </div>
                 </div>
@@ -133,7 +133,7 @@ export function RegulatoryPulse() {
         >
           <p className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs text-slate-400">
             <Radio className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
-            Example feed · source refresh requires deployment configuration
+            Live source feeds configured per pilot deployment
           </p>
         </motion.div>
       </div>

@@ -11,6 +11,7 @@ export const LODGIST_URL = "https://lodgist.online";
 type LodgistCtaProps = {
   location: string;
   label?: string;
+  subtitle?: string;
   variant?: "button" | "nav" | "link";
   className?: string;
   onClick?: () => void;
@@ -27,16 +28,21 @@ const variantClassName = {
 export function LodgistCta({
   location,
   label = "Open Lodgist",
+  subtitle,
   variant = "button",
   className,
   onClick,
 }: LodgistCtaProps) {
+  const ariaLabel = subtitle
+    ? `${label} — ${subtitle} (opens in a new tab)`
+    : `${label} (opens in a new tab)`;
+
   return (
     <a
       href={LODGIST_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${label} (opens in a new tab)`}
+      aria-label={ariaLabel}
       data-analytics={`lodgist-cta-${location}`}
       data-event="lodgist_cta_click"
       data-location={location}
@@ -46,7 +52,12 @@ export function LodgistCta({
       }}
       className={cn(variantClassName[variant], className)}
     >
-      {label}
+      <span>{label}</span>
+      {subtitle && (
+        <span className="border-l border-slate-700 pl-2 text-[11px] font-medium text-emerald-400">
+          {subtitle}
+        </span>
+      )}
       <ExternalLink aria-hidden="true" className={variant === "link" ? "h-3.5 w-3.5" : "h-4 w-4"} />
     </a>
   );

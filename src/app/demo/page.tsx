@@ -580,7 +580,7 @@ export default function DemoPage() {
       </section>
 
       {/* Step 2 */}
-      <section ref={statusRef} className="border-y border-slate-800 px-6 py-20 sm:py-28">
+      <section id="loan-officer-dashboard" ref={statusRef} className="border-y border-slate-800 px-6 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -617,7 +617,7 @@ export default function DemoPage() {
       </section>
 
       {/* Step 3 */}
-      <section className="px-6 py-20 sm:py-28">
+      <section id="recovery-flow" className="px-6 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

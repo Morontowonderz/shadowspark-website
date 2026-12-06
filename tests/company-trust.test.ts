@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import AboutPage from "@/app/(marketing)/about/page";
 import { TrustSignals } from "@/components/marketing/TrustSignals";
+import { About } from "@/components/sections/About";
 import { CompanyHero } from "@/components/sections/CompanyHero";
 import { company, practiceAreas, trustSignals } from "@/lib/company";
 
@@ -67,6 +68,15 @@ describe("company home hero", () => {
     expect(markup).toContain('href="/contact"');
     expect(markup).toContain('href="https://lodgist.online"');
     expect(markup).toContain('data-analytics="lodgist-cta-home_hero"');
+    expect(markup).toContain("live workflow workspace");
+  });
+
+  it("renders the founder and Lagos regional credibility block on the homepage About section", () => {
+    const markup = renderToStaticMarkup(createElement(About));
+    expect(markup).toContain("Built by");
+    expect(markup).toContain("Stephen Okoronkwo");
+    expect(markup).toContain("Lagos, Nigeria");
+    expect(markup).toContain(company.linkedinUrl);
   });
 });
 

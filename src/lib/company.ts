@@ -8,6 +8,8 @@
 export const company = {
   name: "ShadowSpark Technologies",
   country: "Nigeria",
+  city: "Lagos, Nigeria",
+  linkedinUrl: "https://linkedin.com/company/shadowspark",
   founder: {
     name: "Stephen Okoronkwo",
     role: "Founder",

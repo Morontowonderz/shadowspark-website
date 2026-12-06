@@ -9,7 +9,7 @@ const areas = [
   {
     icon: Building2,
     title: "Property",
-    detail: "Lodgist · ThriftySales",
+    detail: "Lodgist (live workflow workspace) · ThriftySales",
     status: "Lodgist is live",
   },
   {
@@ -59,9 +59,15 @@ export function CompanyHero() {
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              We design, build and run our own products in property, AI
-              automation and logistics, and we build applied-AI systems with the
-              businesses that need them.
+              We build and operate live software products—led by{" "}
+              <strong className="font-semibold text-white">Lodgist</strong>, our live
+              workflow workspace—alongside applied-AI and fintech pilot infrastructure for
+              Nigerian lenders.
+            </p>
+            <p className="mt-3 text-sm text-slate-400">
+              Lodgist (<span className="text-slate-200">lodgist.online</span>) is
+              ShadowSpark&apos;s live workflow workspace; explore it directly or scope a
+              4-week lending pilot below.
             </p>
 
             <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">

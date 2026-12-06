@@ -59,6 +59,7 @@ export function Navigation() {
         <div className="hidden items-center gap-3 lg:flex">
           <LodgistCta
             location="primary_nav"
+            subtitle="Live Workspace"
             variant="nav"
             className="hidden xl:inline-flex"
           />
@@ -109,6 +110,7 @@ export function Navigation() {
             ))}
             <LodgistCta
               location="mobile_nav"
+              subtitle="Live Workflow Workspace"
               variant="nav"
               className="mt-2 w-full"
               onClick={() =>

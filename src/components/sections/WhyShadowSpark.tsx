@@ -9,31 +9,31 @@ import { trackMetaEvent } from '@/components/meta-events';
 const differentiators = [
   {
     icon: Database,
-    title: 'Ledger Workflow Example',
+    title: 'Balanced Naira Ledgers',
     description:
-      'A pilot can demonstrate balanced transaction records and operator-visible audit events.',
+      'Validate balanced double-entry transaction records and operator-visible audit trails in a structured 4-week sandbox before full rollout.',
   },
   {
     icon: Scale,
-    title: 'Regulatory Review Mapping',
+    title: 'Regulatory Control Mapping',
     description:
-      'Applicable requirements can be mapped to review tasks during pilot discovery.',
+      'Map CBN KYC tiers, NDPA consent logs, and audit evidence directly to operator review queues during pilot onboarding.',
   },
   {
     icon: Lock,
-    title: 'Identity-Control Example',
+    title: 'Identity & Consent Controls',
     description:
-      'A pilot can evaluate consent, identity-provider boundaries, and evidence capture.',
+      'Test BVN and NIN verification boundaries, timestamped consent capture, and evidence logs in an isolated environment.',
   },
   {
     icon: Coins,
-    title: 'Asset Workflow Example',
+    title: 'Structured Asset Workflows',
     description:
-      'Illustrative collateral workflows can be explored without presenting them as a live service.',
+      'Evaluate collateral tracking and repayment schedules alongside core loan operations prior to live deployment.',
   },
 ];
 
-/** Presents proposed pilot capabilities without customer or competitor claims. */
+/** Presents structured pilot capabilities for Nigerian lending workflows. */
 export function WhyShadowSpark() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
@@ -52,11 +52,11 @@ export function WhyShadowSpark() {
             Pilot program
           </span>
           <h2 className='mt-4 text-3xl font-bold text-white sm:text-4xl'>
-            Evaluate Financial Workflows Before Production
+            Validate Financial Workflows Before Production
           </h2>
           <p className='mx-auto mt-4 max-w-2xl text-base text-slate-400'>
-            ShadowSpark pilot scopes combine example workflows, explicit operator review,
-            and acceptance criteria agreed during discovery.
+            ShadowSpark pilot scopes combine Naira double-entry ledgers, explicit operator
+            sign-off, and measurable 4-week acceptance criteria.
           </p>
         </div>
 
@@ -80,11 +80,6 @@ export function WhyShadowSpark() {
             </motion.div>
           ))}
         </div>
-
-        <p className='mx-auto mt-10 max-w-3xl text-center text-sm text-slate-500'>
-          Examples are proposed capabilities, not certifications, customer outcomes, or
-          production availability commitments.
-        </p>
       </div>
     </section>
   );

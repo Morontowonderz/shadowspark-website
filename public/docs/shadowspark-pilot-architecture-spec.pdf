@@ -1,0 +1,91 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2761 >>
+stream
+BT
+/F2 14 Tf
+1 0 0 1 50 750 Tm (SHADOWSPARK TECHNOLOGIES - 4-WEEK LENDING PILOT ARCHITECTURE SPEC) Tj
+/F1 9 Tf
+1 0 0 1 50 730 Tm (Lagos, Nigeria | https://shadowspark-tech.com | Live Workspace: https://lodgist.online) Tj
+/F2 11 Tf
+1 0 0 1 50 707 Tm (1. PRODUCT ARCHITECTURE OVERVIEW) Tj
+/F1 10 Tf
+1 0 0 1 50 690 Tm (ShadowSpark builds and operates applied-AI workflow software, anchored by Lodgist) Tj
+/F1 10 Tf
+1 0 0 1 50 674 Tm (\(our live workflow workspace at lodgist.online\) and scoped lending pilot infrastructure) Tj
+/F1 10 Tf
+1 0 0 1 50 658 Tm (for Nigerian microfinance banks and digital lenders.) Tj
+/F2 11 Tf
+1 0 0 1 50 634 Tm (2. PILOT SCOPE AT A GLANCE \(4 WEEKS\)) Tj
+/F1 10 Tf
+1 0 0 1 50 617 Tm (- Week 1 \(Connect\): Isolated sandbox provisioning, WhatsApp Business API webhook,) Tj
+/F1 10 Tf
+1 0 0 1 50 601 Tm (  and BVN / NIN identity-provider boundary configuration.) Tj
+/F1 10 Tf
+1 0 0 1 50 585 Tm (- Weeks 2-3 \(Verify\): Live WhatsApp loan intake flow, document OCR, KYC review queue,) Tj
+/F1 10 Tf
+1 0 0 1 50 569 Tm (  and operator-reviewed recovery reminder drafts.) Tj
+/F1 10 Tf
+1 0 0 1 50 553 Tm (- Week 4 \(Deploy & Sign-Off\): Naira double-entry ledger reconciliation, NIP settlement) Tj
+/F1 10 Tf
+1 0 0 1 50 537 Tm (  mapping, NDPA consent log export, and production rollout review.) Tj
+/F1 10 Tf
+1 0 0 1 50 521 Tm (- Client Effort: 1 Operations Lead + 1 Engineer \(~2 hours/week\).) Tj
+/F1 10 Tf
+1 0 0 1 50 505 Tm (- Exit Deliverables: \(1\) Working WhatsApp intake prototype, \(2\) Reconciled Naira) Tj
+/F1 10 Tf
+1 0 0 1 50 489 Tm (  ledger export, \(3\) Timestamped NDPA consent & operator audit log.) Tj
+/F2 11 Tf
+1 0 0 1 50 465 Tm (3. HUMAN-IN-THE-LOOP APPROVAL BOUNDARY) Tj
+/F1 10 Tf
+1 0 0 1 50 448 Tm (Step 1 - AI Drafts Action: Drafts WhatsApp recovery nudges or summarizes KYC exceptions.) Tj
+/F1 10 Tf
+1 0 0 1 50 432 Tm (Step 2 - Operator Approves: Credit or Compliance Officer reviews & approves before send.) Tj
+/F1 10 Tf
+1 0 0 1 50 416 Tm (Step 3 - System Dispatches & Logs: Sends message & records timestamped NDPA audit trail.) Tj
+/F2 11 Tf
+1 0 0 1 50 392 Tm (4. REGULATORY & SECURITY ARCHITECTURE) Tj
+/F1 10 Tf
+1 0 0 1 50 375 Tm (Architected to support CBN KYC tier verification, NDPA consent logging, and immutable) Tj
+/F1 10 Tf
+1 0 0 1 50 359 Tm (double-entry Naira audit trails. Controls include tenant-isolated pilot environments,) Tj
+/F1 10 Tf
+1 0 0 1 50 343 Tm (AES-256 encryption at rest, TLS 1.3 in transit, and role-based access control.) Tj
+/F2 11 Tf
+1 0 0 1 50 319 Tm (5. NEXT STEP) Tj
+/F1 10 Tf
+1 0 0 1 50 302 Tm (Book a Pilot Discovery Call at https://shadowspark-tech.com/contact) Tj
+/F1 9 Tf
+1 0 0 1 50 286 Tm (Note: Sandbox metrics reflect pilot test environments; scope confirmed in writing.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000003064 00000 n 
+0000003134 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3209
+%%EOF

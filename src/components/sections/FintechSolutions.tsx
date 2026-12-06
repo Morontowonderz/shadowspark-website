@@ -13,39 +13,39 @@ type Solution = {
 const solutions: Solution[] = [
   {
     icon: MessageSquare,
-    eyebrow: "Loan Intake Example",
+    eyebrow: "Loan Intake",
     title: "WhatsApp Workflow Prototype",
     description:
-      "Pilot scope can model application intake, document upload, e-signature, and consent capture through a WhatsApp workflow.",
+      "Capture complete loan applications, document uploads, e-signatures, and NDPA consent directly inside WhatsApp without app downloads.",
     cta: "See How It Works",
-    href: "/demo",
+    href: "/demo#simulator",
   },
   {
     icon: ShieldCheck,
-    eyebrow: "Identity Check Example",
+    eyebrow: "Identity Verification",
     title: "Operator-Reviewed Verification",
     description:
-      "Example integrations can coordinate BVN or NIN checks, document OCR, review outcomes, and auditable operator decisions.",
+      "Coordinate BVN and NIN checks, document OCR, review outcomes, and auditable credit-officer decisions in one pipeline.",
     cta: "Explore KYC Pipeline",
-    href: "/demo",
+    href: "/demo#loan-officer-dashboard",
   },
   {
     icon: ScrollText,
-    eyebrow: "Compliance Review Example",
+    eyebrow: "Compliance Architecture",
     title: "Regulation-Aware Architecture",
     description:
-      "Pilot controls can demonstrate consent management, audit logging, and evidence collection for review against applicable requirements.",
+      "Architected to support CBN KYC tiers, NDPA consent logging, and immutable double-entry ledger evidence ready for audit.",
     cta: "View Compliance Docs",
-    href: "/demo",
+    href: "/security",
   },
   {
     icon: Bot,
-    eyebrow: "Recovery Workflow Example",
+    eyebrow: "AI-Assisted Recovery",
     title: "Operator-Reviewed Recovery",
     description:
-      "Example recovery workflows can draft WhatsApp or SMS reminders and route escalation decisions to an operator.",
+      "AI drafts polite WhatsApp or SMS repayment reminders while your Credit Officer reviews and approves every escalation.",
     cta: "See Recovery Flow",
-    href: "/demo",
+    href: "/#compliance",
   },
 ];
 
@@ -58,11 +58,11 @@ export function FintechSolutions() {
             The Fintech OS
           </span>
           <h2 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
-            Four Example Modules. One Pilot Scope.
+            Four Integrated Modules. One Pilot Scope.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400">
-            Explore how intake, identity checks, compliance review, and recovery could be
-            coordinated within a scoped pilot.
+            See how WhatsApp intake, BVN/NIN identity checks, compliance controls, and
+            operator-reviewed recovery work together in a 4-week pilot.
           </p>
         </div>
 

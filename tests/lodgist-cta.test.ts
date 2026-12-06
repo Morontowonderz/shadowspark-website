@@ -49,4 +49,15 @@ describe('Lodgist deep-link CTA', () => {
     expect(hero).toContain('<LodgistCta location="home_hero" />');
     expect(hero).toContain('Explore our products');
   });
+
+  it('supports a workflow-workspace descriptor in primary navigation', () => {
+    const navigation = renderToStaticMarkup(createElement(Navigation));
+    const cta = renderToStaticMarkup(
+      createElement(LodgistCta, { location: 'primary_nav', subtitle: 'Live Workspace' }),
+    );
+
+    expect(navigation).toContain('Open Lodgist');
+    expect(navigation).toContain('Live Workspace');
+    expect(cta).toContain('Open Lodgist — Live Workspace (opens in a new tab)');
+  });
 });
