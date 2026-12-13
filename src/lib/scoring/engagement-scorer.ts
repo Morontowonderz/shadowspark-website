@@ -1,6 +1,12 @@
 import { prisma } from '@/lib/prisma';
+import type { Prisma } from '@/generated/prisma/client';
 
-export async function updateLeadEngagement(leadId: string, eventType: string, metadata?: any) {
+export interface EngagementMetadata {
+  link?: unknown;
+  [key: string]: unknown;
+}
+
+export async function updateLeadEngagement(leadId: string, eventType: string, metadata?: EngagementMetadata) {
   const lead = await prisma.lead.findUnique({ where: { id: leadId } });
   if (!lead) return;
 
@@ -19,9 +25,14 @@ export async function updateLeadEngagement(leadId: string, eventType: string, me
         where: { leadId, type: 'clicked' },
       });
       
+      const linkOf = (value: Prisma.JsonValue | null): unknown => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+        return (value as { link?: unknown }).link;
+      };
+
       const uniqueLinks = new Set(
         pastClicks
-          .map(e => (e.metadata as any)?.link)
+          .map(e => linkOf(e.metadata))
           .filter(Boolean)
       );
       

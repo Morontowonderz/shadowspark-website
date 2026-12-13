@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Chart, registerables, type ChartConfiguration } from 'chart.js';
 import { getChartTheme, chartFontConfig } from '@/lib/dashboard/chart-theme';
 import { Skeleton } from '@/components/dashboard/Skeleton';
@@ -30,6 +30,39 @@ export interface DashboardChartProps {
  *
  * This eliminates the 3× duplicated Chart.js init patterns across the dashboard.
  */
+type ChartErrorStore = {
+  subscribe: (onStoreChange: () => void) => () => void;
+  getSnapshot: () => Error | null;
+  setError: (error: Error | null) => void;
+};
+
+/**
+ * Chart.js instances and their errors live outside React, so they are held in a
+ * small external store and read with useSyncExternalStore instead of being
+ * written to state from an effect (which would cascade renders).
+ */
+function createChartErrorStore(): ChartErrorStore {
+  let error: Error | null = null;
+  const listeners = new Set<() => void>();
+
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSnapshot() {
+      return error;
+    },
+    setError(next) {
+      if (error === next) return;
+      error = next;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
 export default function DashboardChart({
   type,
   data,
@@ -41,7 +74,8 @@ export default function DashboardChart({
 }: DashboardChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<Chart | null>(null);
-  const [error, setError] = useState<Error | null>(null);
+  const [chartErrorStore] = useState(createChartErrorStore);
+  const error = useSyncExternalStore(chartErrorStore.subscribe, chartErrorStore.getSnapshot, () => null);
 
   /** Check whether the provided data is effectively empty. */
   const isDataEmpty = (): boolean => {
@@ -110,10 +144,10 @@ export default function DashboardChart({
         options: mergedOptions as ChartConfiguration['options'],
       });
 
-      setError(null);
+      chartErrorStore.setError(null);
     } catch (err) {
       console.error('DashboardChart: failed to render chart', err);
-      setError(err instanceof Error ? err : new Error(String(err)));
+      chartErrorStore.setError(err instanceof Error ? err : new Error(String(err)));
     }
   };
 

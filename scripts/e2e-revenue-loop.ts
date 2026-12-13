@@ -2,6 +2,8 @@ import { addLeadToSyncQueue } from "../src/lib/leads/queue";
 import { prisma } from "../src/lib/prisma";
 import { redis } from "../src/lib/redis";
 
+type MiniAuditData = { reasoning?: string; name?: string; companyName?: string };
+
 async function executeE2ETest() {
   console.log("===========================================");
   console.log("🔥 INITIATING END-TO-END REVENUE LOOP TEST");
@@ -26,7 +28,7 @@ async function executeE2ETest() {
     // 2. Wait for background processing (Queue -> LLM Inference -> DB Upsert)
     console.log(`\n[2] 🧠 Waiting for SES/PIS Inference and DB Upsert (10s)...`);
     
-    let processedLead = null;
+    let processedLead: Awaited<ReturnType<typeof prisma.lead.findUnique>> = null;
     let attempts = 0;
     while (attempts < 10) {
       await new Promise(resolve => setTimeout(resolve, 1500));
@@ -48,7 +50,7 @@ async function executeE2ETest() {
       console.log(`    - Status:   ${processedLead.status}`);
       console.log(`    - PIS Score: ${processedLead.leadScore} / 100`);
       
-      const audit = processedLead.miniAuditData as any;
+      const audit = processedLead.miniAuditData as MiniAuditData | null;
       if (audit && audit.reasoning) {
         console.log(`    - Reasoning: "${audit.reasoning}"`);
       }

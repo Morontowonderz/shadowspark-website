@@ -15,14 +15,14 @@ async function sendSlackAlert(message: string) {
       await axios.post(SLACK_WEBHOOK, { 
         text: `🚨 *WhatsApp Bot Health Alert*\n*Status:* FAILED\n*Detail:* ${message}\n*Project:* shadowspark-production-489115` 
       });
-    } catch (e: any) {
-      console.error("Failed to send Slack alert:", e.message);
+    } catch (e) {
+      console.error("Failed to send Slack alert:", e instanceof Error ? e.message : String(e));
     }
   }
 }
 
 async function runHealthCheck() {
-  const status: any = {
+  const status: Record<string, string> = {
     timestamp: new Date().toISOString(),
     webhook: "unknown",
     database: "unknown",
@@ -38,18 +38,18 @@ async function runHealthCheck() {
       status.webhook = "failed";
       await sendSlackAlert("Webhook returned unexpected challenge response.");
     }
-  } catch (error: any) {
+  } catch (error) {
     status.webhook = "error";
-    await sendSlackAlert(`Webhook Unreachable: ${error.message}`);
+    await sendSlackAlert(`Webhook Unreachable: ${error instanceof Error ? error.message : String(error)}`);
   }
 
   // 2. Database Connectivity
   try {
     await prisma.$queryRaw`SELECT 1`;
     status.database = "ok";
-  } catch (error: any) {
+  } catch (error) {
     status.database = "error";
-    await sendSlackAlert(`Database Connection Failed: ${error.message}`);
+    await sendSlackAlert(`Database Connection Failed: ${error instanceof Error ? error.message : String(error)}`);
   } finally {
     await prisma.$disconnect();
   }
@@ -61,10 +61,12 @@ async function runHealthCheck() {
         params: { access_token: META_TOKEN, fields: "name,status" }
       });
       status.meta_api = "ok";
-    } catch (error: any) {
+    } catch (error) {
       status.meta_api = "error";
-      const msg = error.response?.data?.error?.message || error.message;
-      await sendSlackAlert(`Meta Token Issue: ${msg}`);
+      const message =
+        (error as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message ||
+        (error instanceof Error ? error.message : String(error));
+      await sendSlackAlert(`Meta Token Issue: ${message}`);
     }
   }
 

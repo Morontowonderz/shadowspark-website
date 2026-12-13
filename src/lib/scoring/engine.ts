@@ -21,13 +21,26 @@ export type SignalType =
   | 'email_link_clicked'
   | RegulatorySignalType;
 
-export function evaluateIntentSignal(metadata: any): number {
+export type IntentMetadata = {
+  signalType?: string;
+  action?: string;
+  type?: string;
+  timeSpentSeconds?: number;
+  regulatorySignals?: string[];
+  liquidityKobo?: number;
+  liquidity?: number;
+  capital?: number;
+  estimatedLiquidity?: number;
+  [key: string]: unknown;
+};
+
+export function evaluateIntentSignal(metadata: IntentMetadata): number {
   if (!metadata) return 0;
   
   let delta = 0;
   
   // Basic heuristic intent scoring
-  const signalType: string = metadata.signalType || metadata.action || metadata.type;
+  const signalType = metadata.signalType || metadata.action || metadata.type;
   
   switch (signalType) {
     case 'pricing_page_view':

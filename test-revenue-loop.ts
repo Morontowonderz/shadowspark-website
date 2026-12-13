@@ -9,7 +9,18 @@ async function runTest() {
   console.log("==================================================");
   
   const testEmail = "wonderstevie702@gmail.com";
-  const observations: any = {};
+  interface Observations {
+    leadCreated?: boolean;
+    emailSent?: boolean;
+    messageId?: string;
+    finalScore?: number | null;
+    finalTier?: string | null;
+    finalStatus?: string | null;
+    eventCount?: number;
+    followUpTriggered?: boolean;
+    nextFollowUpAt?: boolean;
+  }
+  const observations: Observations = {};
 
   try {
     console.log(`\n[1] Preparing Test Lead: ${testEmail}`);
@@ -31,7 +42,7 @@ async function runTest() {
       observations.emailSent = emailRes.success;
       observations.messageId = emailRes.messageId;
       console.log(`   -> Email Dispatched. ID: ${emailRes.messageId || 'simulated'}`);
-    } catch (e: any) {
+    } catch {
       console.warn(`   -> Email failed (Simulated mode active or missing key).`);
       observations.emailSent = false;
     }
@@ -44,7 +55,7 @@ async function runTest() {
     await new Promise(res => setTimeout(res, 2000));
     
     console.log(`\n[4] Verifying Database State Updates...`);
-    lead = await prisma.lead.findUnique({ where: { id: lead.id } }) as any;
+    lead = (await prisma.lead.findUnique({ where: { id: lead.id } })) as NonNullable<typeof lead>;
     const events = await prisma.emailEvent.findMany({ where: { leadId: lead.id } });
     
     observations.finalScore = lead.leadScore;
@@ -64,10 +75,10 @@ async function runTest() {
     if (followUpRes.success) {
        console.log(`   -> Follow-up drafted and sent successfully via Gemini & Resend.`);
     } else {
-       console.log(`   -> Follow-up skipped/failed: ${followUpRes.reason || (followUpRes as any).error}`);
+       console.log(`   -> Follow-up skipped/failed: ${"reason" in followUpRes ? followUpRes.reason : "error" in followUpRes ? String(followUpRes.error) : "Unknown error"}`);
     }
 
-    lead = await prisma.lead.findUnique({ where: { id: lead.id } }) as any;
+    lead = (await prisma.lead.findUnique({ where: { id: lead.id } })) as NonNullable<typeof lead>;
     observations.nextFollowUpAt = !!lead.nextFollowUpAt;
     console.log(`   -> Next FollowUp Scheduled For: ${lead.nextFollowUpAt}`);
 

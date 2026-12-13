@@ -6,8 +6,8 @@ async function test() {
   try {
     const res = await embedMany({ model, values: ["hello world"] });
     console.log("Success with gemini-embedding-001:", res.embeddings.length);
-  } catch (err: any) {
-    console.log("Error:", err.message);
+  } catch (err) {
+    console.log("Error:", err instanceof Error ? err.message : String(err));
   }
 }
 test();

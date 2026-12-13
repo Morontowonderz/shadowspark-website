@@ -24,7 +24,13 @@ export const sniperWorker = new Worker<SniperJobData>(
 
       // 2. Firecrawl Scrape
       console.log(`[sniper-worker] Scraping ${domain}...`);
-      const scrapeResult: any = await firecrawl.scrape(domain, { formats: ['markdown'] });
+      // The firecrawl client types this overload as Document, but the runtime
+      // response carries success/markdown/error; shape it as such.
+      const scrapeResult = (await firecrawl.scrape(domain, { formats: ['markdown'] })) as {
+        success?: boolean;
+        markdown?: string;
+        error?: string;
+      };
 
       if (!scrapeResult.success || !scrapeResult.markdown) {
         throw new Error(`Failed to scrape ${domain}: ${scrapeResult.error}`);

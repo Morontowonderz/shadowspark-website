@@ -2,6 +2,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import { pinPostgresTls } from "@/lib/postgres-ssl";
+import type { IntentMetadata } from "./scoring/engine";
 
 function createPrismaClient() {
   const connectionString = process.env.DATABASE_URL;
@@ -35,7 +36,7 @@ function createPrismaClient() {
               // Dynamic import prevents circular dependency issues
               import("./scoring/engine")
                 .then(({ evaluateIntentSignal }) => {
-                  const delta = evaluateIntentSignal(metadata);
+                  const delta = evaluateIntentSignal(metadata as IntentMetadata);
 
                   if (delta > 0) {
                     // Fire-and-forget the increment update

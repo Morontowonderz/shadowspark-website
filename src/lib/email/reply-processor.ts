@@ -21,7 +21,7 @@ export async function processInboundReply(leadId: string, replyText: string) {
     prompt: `
 Lead Data: ${JSON.stringify(lead.metadata)}
 Previous conversation:
-${history.map(e => `${e.type}: ${(e.metadata as any)?.text || ''}`).join('\n')}
+${history.map(e => `${e.type}: ${(e.metadata as { text?: string } | null)?.text || ''}`).join('\n')}
 
 Inbound reply:
 "${replyText}"

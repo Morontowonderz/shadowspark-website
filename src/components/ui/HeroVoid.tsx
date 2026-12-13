@@ -1,12 +1,18 @@
 "use client";
 
 import { motion, useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore, useState } from "react";
 import Link from "next/link";
 import { Button } from "./button";
 
 export default function HeroVoid() {
-  const [mounted, setMounted] = useState(false);
+  // Client-only gate: false during SSR/hydration, true afterwards. Replaces the
+  // mounted state that an effect used to flip, which caused a cascading render.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [aiStatus, setAiStatus] = useState<"active" | "thinking" | "latent">("latent");
   
   // Spring physics for the "Sovereign Link" / Sentient Orb
@@ -17,7 +23,6 @@ export default function HeroVoid() {
   const springY = useSpring(mouseY, { stiffness: 40, damping: 20 });
 
   useEffect(() => {
-    setMounted(true);
     // Center initially (offset by half the orb's width/height)
     mouseX.set(window.innerWidth / 2 - 200);
     mouseY.set(window.innerHeight / 2 - 200);

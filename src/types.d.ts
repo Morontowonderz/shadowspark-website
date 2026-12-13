@@ -7,7 +7,7 @@ interface Lead {
   leadScore?: number | null;
   lastMessage?: string | null;
   nextFollowUpAt?: Date | null;
-  metadata?: any;
+  metadata?: Record<string, unknown> | null;
   createdAt: Date;
   updatedAt: Date;
 }

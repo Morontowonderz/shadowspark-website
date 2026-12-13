@@ -4,12 +4,13 @@ import { scheduleDemoForLead } from './demo-service';
 import { enqueueFollowUp } from './leads/queue';
 import { detectVaspInstitutionalLead } from './scoring/engine';
 import { LedgerService } from './ledger/index';
+import type { Prisma } from '@/generated/prisma/client';
 
 export interface CreateLeadInput {
   email?: string;
   phoneNumber?: string;
   intent?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export async function createLead(input: CreateLeadInput) {
@@ -30,7 +31,7 @@ export async function createLead(input: CreateLeadInput) {
         email: email ?? undefined,
         intent: intent ?? undefined,
         status: initialStatus,
-        metadata: metadata ? (metadata as any) : undefined,
+        metadata: metadata ? (metadata as Prisma.InputJsonValue) : undefined,
         updatedAt: new Date(),
       },
       create: {
@@ -38,7 +39,7 @@ export async function createLead(input: CreateLeadInput) {
         phoneNumber: phoneNumber ?? null,
         intent: intent ?? 'inquiry',
         status: initialStatus,
-        metadata: metadata ? (metadata as any) : {},
+        metadata: metadata ? (metadata as Prisma.InputJsonValue) : {},
       },
     });
 
@@ -75,7 +76,7 @@ export async function createLead(input: CreateLeadInput) {
           };
           await prisma.lead.update({
             where: { id: lead.id },
-            data: { metadata: updatedMetadata as any },
+            data: { metadata: updatedMetadata as Prisma.InputJsonValue },
           });
           console.log(
             `[SEC 26-1] Escrow account ${escrowAccount.id} provisioned for lead ${lead.id}`

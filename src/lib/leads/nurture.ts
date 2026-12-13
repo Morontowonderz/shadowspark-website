@@ -1,12 +1,24 @@
 import { prisma } from "../prisma";
 import { sendWelcomeEmail, sendEmail } from "../email";
 import { Resend } from "resend";
+import type { Lead, Prisma } from "@/generated/prisma/client";
 
+type MiniAuditData = { name?: string; companyName?: string };
+
+function readMiniAudit(value: Prisma.JsonValue | null | undefined): MiniAuditData {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as MiniAuditData;
+}
+
+function readMetadata(value: Prisma.JsonValue | null | undefined): Record<string, Prisma.InputJsonValue> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as Record<string, Prisma.InputJsonValue>;
+}
 
 export async function startNurtureSequence(leadId: string) {
-  const lead = await prisma.lead.findUnique({ where: { id: leadId } }) as any;
+  const lead = await prisma.lead.findUnique({ where: { id: leadId } });
 
-  if (!lead || !(lead as any).email) {
+  if (!lead || !lead.email) {
     console.warn(`[Nurture] Cannot start sequence for lead ${leadId}: No email found.`);
     return;
   }
@@ -18,7 +30,7 @@ export async function startNurtureSequence(leadId: string) {
     where: { id: leadId },
     data: {
       nextFollowUpAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Follow up in 24 hours
-      metadata: lead.metadata ? { ...(lead.metadata as any), nurtureStep: 1 } : { nurtureStep: 1 },
+      metadata: { ...readMetadata(lead.metadata), nurtureStep: 1 },
     },
   });
 
@@ -28,7 +40,7 @@ export async function startNurtureSequence(leadId: string) {
 
 export async function processNurtureQueue() {
   const now = new Date();
-  const filter: any = {
+  const filter: Prisma.LeadWhereInput = {
     nextFollowUpAt: { lte: now },
     email: { not: null },
   };
@@ -39,12 +51,12 @@ export async function processNurtureQueue() {
   }
 }
 
-async function executeNurtureStep(lead: any) {
-  const metadata = lead.metadata as any;
-  const step = metadata?.nurtureStep || 1;
-  const email = (lead as any).email!;
-  const miniAudit = lead.miniAuditData as any;
-  const businessName = lead.miniAuditData?.name || lead.miniAuditData?.companyName || "your business";
+async function executeNurtureStep(lead: Lead) {
+  const metadata = readMetadata(lead.metadata);
+  const step = (metadata.nurtureStep as number | undefined) || 1;
+  const email = lead.email!;
+  const miniAudit = readMiniAudit(lead.miniAuditData);
+  const businessName = miniAudit.name || miniAudit.companyName || "your business";
 
   console.log(`[Nurture] Executing step ${step} for lead ${lead.id}`);
 

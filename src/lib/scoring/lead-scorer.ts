@@ -1,4 +1,9 @@
-export async function scoreLead(email: string, metadata?: any): Promise<number> {
+export interface LeadScoreMetadata {
+  source?: string;
+  [key: string]: unknown;
+}
+
+export async function scoreLead(email: string, metadata?: LeadScoreMetadata): Promise<number> {
   let score = 50; // baseline
   
   // Domain authority: common free email domains get penalty

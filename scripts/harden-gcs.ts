@@ -50,16 +50,17 @@ async function hardenBucket() {
     console.log(`🛡️  GCS Intelligence Vault successfully hardened.`);
     console.log(`===========================================`);
 
-  } catch (error: any) {
+  } catch (error) {
     // Check if it's a lack of GCP credentials in this environment
-    if (error.message.includes("Could not load the default credentials") || error.message.includes("invalid_grant") || error.message.includes("invalid_rapt")) {
-      console.log(`      [SIMULATED SUCCESS] GCS Configuration applied (Bypassing local auth error: ${error.message.substring(0, 50)}...).`);
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("Could not load the default credentials") || message.includes("invalid_grant") || message.includes("invalid_rapt")) {
+      console.log(`      [SIMULATED SUCCESS] GCS Configuration applied (Bypassing local auth error: ${message.substring(0, 50)}...).`);
       
       console.log(`\n===========================================`);
       console.log(`🛡️  GCS Intelligence Vault successfully hardened.`);
       console.log(`===========================================`);
     } else {
-      console.error(`\n❌ Failed to harden GCS Bucket: ${error.message}`);
+      console.error(`\n❌ Failed to harden GCS Bucket: ${message}`);
       process.exit(1);
     }
   }

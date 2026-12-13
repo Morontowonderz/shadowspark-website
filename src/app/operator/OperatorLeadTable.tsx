@@ -8,6 +8,7 @@ import {
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
+  Row,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
@@ -36,7 +37,11 @@ function statusClasses(status: OperatorLead["status"]) {
   return "border-zinc-700 bg-zinc-900 text-zinc-300";
 }
 
-function ActionsCell({ row, busyId, updateLead }: { row: any, busyId: string | null, updateLead: (id: string, action: "approve" | "reject") => void }) {
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busyId: string | null, updateLead: (id: string, action: "approve" | "reject") => void }) {
   const [syncing, setSyncing] = useState(false);
   const [nudging, setNudging] = useState(false);
   const [forcing, setForcing] = useState(false);
@@ -52,8 +57,8 @@ function ActionsCell({ row, busyId, updateLead }: { row: any, busyId: string | n
       });
       if (!res.ok) throw new Error(await res.text());
       toast.success(`Intelligence sync triggered for ${slug}. Vault updating.`);
-    } catch (error: any) {
-      toast.error(`Sync failed: ${error.message}`);
+    } catch (error) {
+      toast.error(`Sync failed: ${errorMessage(error)}`);
     } finally {
       setSyncing(false);
     }
@@ -71,8 +76,8 @@ function ActionsCell({ row, busyId, updateLead }: { row: any, busyId: string | n
       }
       const data = await res.json();
       toast.success(`Payment link generated! URL: ${data.authorization_url}`);
-    } catch (error: any) {
-      toast.error(`Nudge failed: ${error.message}`);
+    } catch (error) {
+      toast.error(`Nudge failed: ${errorMessage(error)}`);
     } finally {
       setNudging(false);
     }
@@ -91,8 +96,8 @@ function ActionsCell({ row, busyId, updateLead }: { row: any, busyId: string | n
       toast.success(`Payment force-approved! Lead converted to PAID.`);
       // Update local row state to reflect the new status
       updateLead(leadId, "approve");
-    } catch (error: any) {
-      toast.error(`Force approve failed: ${error.message}`);
+    } catch (error) {
+      toast.error(`Force approve failed: ${errorMessage(error)}`);
     } finally {
       setForcing(false);
     }

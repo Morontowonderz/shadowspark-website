@@ -29,7 +29,16 @@ export const leadSyncQueue = new Proxy({} as Queue, {
   },
 });
 
-export async function addLeadToSyncQueue(data: any) {
+export interface LeadSyncPayload {
+  phone?: string;
+  name?: string;
+  businessType?: string;
+  source?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
+export async function addLeadToSyncQueue(data: LeadSyncPayload) {
   return await getLeadSyncQueue().add("sync-lead", data);
 }
 

@@ -31,9 +31,10 @@ async function runBackup() {
     
     console.log(`Backup saved to gs://${bucketName}/${fileName}`);
     await sendSlackStatus(true, `Successfully backed up ${leads.length} leads, ${users.length} users, and ${payments.length} payments to GCS.`);
-  } catch (error: any) {
-    console.error("Backup failed:", error.message);
-    await sendSlackStatus(false, `Backup failed: ${error.message}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Backup failed:", message);
+    await sendSlackStatus(false, `Backup failed: ${message}`);
   } finally {
     await prisma.$disconnect();
   }

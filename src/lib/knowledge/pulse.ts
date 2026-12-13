@@ -5,7 +5,7 @@ export async function getMarketPulse() {
   
   const pulseData = await Promise.all(competitors.map(async (name) => {
     // Querying the Africa Node for specific pricing and feature chunks
-    const results = await prisma.$queryRaw<any[]>`
+    const results = await prisma.$queryRaw<Array<{ similarity_score: number; text: string }>>`
       SELECT similarity_score, text 
       FROM search_knowledge(${name + " enterprise pricing automation"}, 0.7, 0.3) 
       LIMIT 1

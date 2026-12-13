@@ -17,7 +17,7 @@ async function main() {
         url: dbUrl
       }
     }
-  } as any); 
+  } as ConstructorParameters<typeof PrismaClient>[0]); 
 
   try {
     const count = await prisma.knowledgeEmbedding.count();
@@ -25,9 +25,9 @@ async function main() {
     console.log('---------------------------------');
     console.log(`TOTAL VECTORS IN JOHANNESBURG: ${count}`);
     console.log('---------------------------------\n');
-  } catch (error: any) {
+  } catch (error) {
     console.error('❌ DATABASE CONNECTION FAILED');
-    console.error('Details:', error.message);
+    console.error('Details:', error instanceof Error ? error.message : String(error));
   } finally {
     await prisma.$disconnect();
   }

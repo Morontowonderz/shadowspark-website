@@ -17,8 +17,8 @@ async function testHealth() {
       latency: Math.round(end - start),
       ok: res.ok
     };
-  } catch (error: any) {
-    return { ok: false, error: error.message };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -34,8 +34,8 @@ async function testAuthFailure() {
       status: res.status,
       ok: res.status === 401
     };
-  } catch (error: any) {
-    return { ok: false, error: error.message };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -65,8 +65,8 @@ async function testAuthSuccess() {
       latency: Math.round(end - start),
       ok: res.ok
     };
-  } catch (error: any) {
-    return { ok: false, error: error.message };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export const MagneticDock = ({ items, className }: { items: { title: string, icon: React.ReactNode, href: string }[], className?: string }) => {
@@ -29,7 +29,7 @@ function DockIcon({
   href,
   children,
 }: {
-  mouseX: any;
+  mouseX: MotionValue<number>;
   href: string;
   children: React.ReactNode;
 }) {

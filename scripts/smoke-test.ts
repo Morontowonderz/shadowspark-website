@@ -40,9 +40,10 @@ async function runSmokeTest() {
 
     console.log("✅ Smoke Test Passed!");
     await sendSlackStatus(true, "All critical systems (Lead Capture, Health, Operator APIs) are responsive.");
-  } catch (error: any) {
-    console.error("❌ Smoke Test Failed:", error.message);
-    await sendSlackStatus(false, `System failure detected during smoke test: ${error.message}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("❌ Smoke Test Failed:", message);
+    await sendSlackStatus(false, `System failure detected during smoke test: ${message}`);
   }
 }
 

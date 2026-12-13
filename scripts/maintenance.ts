@@ -23,7 +23,7 @@ async function main() {
 
         for (const row of allEmbeddings) {
           for (let i = 0; i < dimensions; i++) {
-            centroidVector[i] += (row as any).embedding[i];
+            centroidVector[i] += row.embedding[i];
           }
         }
 
@@ -34,7 +34,9 @@ async function main() {
         const vectorStr = `[${centroidVector.join(',')}]`;
 
         // Use the <=> operator (cosine distance) to find the embedding closest to the mathematical centroid
-        const closestToCentroid = await prisma.$queryRaw<any[]>`
+        const closestToCentroid = await prisma.$queryRaw<
+          Array<{ id: string; content: string; source: string; type: string; distance: number }>
+        >`
           SELECT id, content, source, type,
                  (embedding::vector <=> ${vectorStr}::vector) AS distance
           FROM "Embedding"

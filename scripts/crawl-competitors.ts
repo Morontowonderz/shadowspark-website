@@ -11,6 +11,15 @@ const TARGETS = [
 
 const RELEVANT_PATH_SEGMENTS = ['/pricing', '/features'];
 
+type CrawlResult = {
+  url: string;
+  text: string;
+  chunkId: number;
+  source: string;
+  type: 'pricing' | 'features' | 'limitations' | 'case_study';
+  verified: boolean;
+};
+
 function classifyChunk(text: string): 'pricing' | 'features' | 'limitations' | 'case_study' {
   const t = text.toLowerCase();
   if (t.includes('price') || t.includes('$') || t.includes('cost')) return 'pricing';
@@ -22,7 +31,7 @@ async function runCrawler() {
   const outputPath = path.join(process.cwd(), 'data', 'firecrawl-knowledge.json');
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
-  const results: any[] = [];
+  const results: CrawlResult[] = [];
 
   try {
     for (const target of TARGETS) {
@@ -50,8 +59,9 @@ async function runCrawler() {
       console.log(`✓ Captured ${chunks.length} chunks from ${target.source}`);
     }
   } catch (e) {
-    console.warn(`⚠️ Local crawl failed: ${e.message}. Falling back to MOCK DATA for YOLO completion.`);
-    const mockData = [
+    const message = e instanceof Error ? e.message : String(e);
+    console.warn(`⚠️ Local crawl failed: ${message}. Falling back to MOCK DATA for YOLO completion.`);
+    const mockData: CrawlResult[] = [
       {
         url: 'https://www.intercom.com/pricing',
         text: 'Intercom pricing starts at $74/month for the Starter plan.',

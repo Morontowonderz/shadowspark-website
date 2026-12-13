@@ -10,7 +10,8 @@ export async function recoverAbandonedCheckout(leadId: string) {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const checkoutUrl = `${baseUrl}/checkout?leadId=${leadId}&plan=audit`;
 
-    const name = (lead.metadata && (lead.metadata as any).name) || lead.email.split('@')[0] || 'there';
+    const metadata = (lead.metadata ?? {}) as Record<string, unknown>;
+    const name = (metadata.name as string | undefined) || lead.email.split('@')[0] || 'there';
 
     const subject = 'Reminder: Complete your ShadowSpark System Audit';
     const body = `Hi ${name},<br/><br/>We noticed you started the checkout for a ShadowSpark System Audit but didn't finish. The $10 deposit is refundable after the audit. Secure your slot and we'll prioritize your assessment:<br/><br/><a href="${checkoutUrl}">Secure My Audit</a><br/><br/>Thanks,<br/>The ShadowSpark Team`;

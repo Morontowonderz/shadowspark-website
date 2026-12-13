@@ -3,6 +3,10 @@ import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 const BUSINESS_ID = "1416205687214106";
 const WEBHOOK_URL = "https://shadowspark-chatbot-524469712746.europe-central2.run.app/webhooks/whatsapp";
 const VERIFY_TOKEN = "ShadowSpark_2026_Final";
@@ -18,8 +22,8 @@ async function sendSlackAlert(message: string, system: string = "WhatsApp Bot He
           text: `🚨 *${system}*\n*Status:* FAILED\n*Detail:* ${message}\n*Project:* shadowspark-production-489115` 
         })
       });
-    } catch (e: any) {
-      console.error("Failed to send Slack alert:", e.message);
+    } catch (e) {
+      console.error("Failed to send Slack alert:", errorMessage(e));
     }
   }
 }
@@ -38,7 +42,7 @@ export async function GET(req: Request) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  const status: any = {
+  const status: Record<string, string> = {
     timestamp: new Date().toISOString(),
     webhook: "unknown",
     database: "unknown",
@@ -56,18 +60,18 @@ export async function GET(req: Request) {
       status.webhook = "failed";
       await sendSlackAlert("Webhook returned unexpected challenge response.");
     }
-  } catch (error: any) {
+  } catch (error) {
     status.webhook = "error";
-    await sendSlackAlert(`Webhook Unreachable: ${error.message}`);
+    await sendSlackAlert(`Webhook Unreachable: ${errorMessage(error)}`);
   }
 
   // 2. Database Connectivity
   try {
     await prisma.$queryRaw`SELECT 1`;
     status.database = "ok";
-  } catch (error: any) {
+  } catch (error) {
     status.database = "error";
-    await sendSlackAlert(`Database Connection Failed: ${error.message}`);
+    await sendSlackAlert(`Database Connection Failed: ${errorMessage(error)}`);
   }
 
   // 3. Meta API Token Validity
@@ -82,9 +86,9 @@ export async function GET(req: Request) {
         status.meta_api = "error";
         await sendSlackAlert(`Meta Token Issue: ${errorData.error?.message || "Unknown API error"}`);
       }
-    } catch (error: any) {
+    } catch (error) {
       status.meta_api = "error";
-      await sendSlackAlert(`Meta Token Issue: ${error.message}`);
+      await sendSlackAlert(`Meta Token Issue: ${errorMessage(error)}`);
     }
   }
 
@@ -112,9 +116,9 @@ export async function GET(req: Request) {
         status.redis = "ok";
       }
     }
-  } catch (error: any) {
+  } catch (error) {
     status.redis = "error";
-    await sendSlackAlert(`Redis Connection Failed: ${error.message}`, "Redis Health Alert");
+    await sendSlackAlert(`Redis Connection Failed: ${errorMessage(error)}`, "Redis Health Alert");
   }
 
   return NextResponse.json(status);

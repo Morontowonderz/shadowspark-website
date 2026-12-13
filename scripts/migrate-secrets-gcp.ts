@@ -5,7 +5,7 @@ import path from "path";
 function runCmd(cmd: string) {
   try {
     return execSync(cmd, { encoding: "utf8", stdio: "pipe" });
-  } catch (e: any) {
+  } catch {
     return null;
   }
 }

@@ -9,20 +9,24 @@ interface TransitionLinkProps extends LinkProps {
   className?: string;
 }
 
+/** View Transitions API is not in every TypeScript lib yet. */
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
+};
+
 export default function TransitionLink({ children, href, ...props }: TransitionLinkProps) {
   const router = useRouter();
 
   const handleTransition = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
 
-    // @ts-ignore - document.startViewTransition is still experimental in some types
-    if (!document.startViewTransition) {
+    const viewTransitionDocument = document as ViewTransitionDocument;
+    if (!viewTransitionDocument.startViewTransition) {
       router.push(href.toString());
       return;
     }
 
-    // @ts-ignore
-    document.startViewTransition(() => {
+    viewTransitionDocument.startViewTransition(() => {
       router.push(href.toString());
     });
   };

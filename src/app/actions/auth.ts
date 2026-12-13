@@ -17,7 +17,7 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-export async function registerUser(data: any) {
+export async function registerUser(data: unknown) {
   const payload = data instanceof FormData ? Object.fromEntries(data) : data;
   const result = registerSchema.safeParse(payload);
   
@@ -57,7 +57,7 @@ export async function registerUser(data: any) {
   }
 }
 
-export async function loginUser(data: any) {
+export async function loginUser(data: unknown) {
   const payload = data instanceof FormData ? Object.fromEntries(data) : data;
   const result = loginSchema.safeParse(payload);
   

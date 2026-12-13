@@ -1,1 +1,3 @@
-export function parseLeadMetadata(metadata: any): any { return metadata || {}; }
+export function parseLeadMetadata(metadata: unknown): unknown {
+  return metadata || {};
+}
