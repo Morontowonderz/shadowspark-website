@@ -172,7 +172,7 @@ export default function IndustriesClient() {
                 {[
                   { title: "Zero Lag Infrastructure", desc: "Built on Next.js 15 for sub-second page loads globally." },
                   { title: "Encryption by Default", desc: "Enterprise-grade security for all lead and patient data." },
-                  { title: "Seamless Handoff", desc: "AI qualifies, then routes to your team exactly when needed." },
+                  { title: "Direct Operator Handoff", desc: "Qualifies inbound inquiries, then routes to your team with full context." },
                 ].map((trait, i) => (
                   <div key={i} className="flex gap-4">
                     <div className="mt-1">

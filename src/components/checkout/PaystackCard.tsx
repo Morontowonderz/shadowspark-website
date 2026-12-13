@@ -18,7 +18,7 @@ export default function PaystackCard() {
               Initialize Your<br/><span className="text-cyan-400">System Audit</span>
             </h3>
             <p className="text-zinc-400 text-lg mb-8 leading-relaxed">
-              Unlock a high-fidelity diagnostic of your current sales and automation funnel. 
+              Run a structured diagnostic of your current sales and operations funnel. 
               The $10 fee is a credited deposit for your first module.
             </p>
             

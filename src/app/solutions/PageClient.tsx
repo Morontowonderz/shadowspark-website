@@ -74,7 +74,7 @@ const layers = [
     outcome: "Less operator drag, tighter follow-up discipline, and faster movement toward payment.",
     features: [
       "Automated multi-channel follow-up sequences.",
-      "Seamless booking and calendar integration.",
+      "Direct booking and calendar integration.",
       "Direct payment processing within conversational flows.",
       "Conditional routing (e.g., send high-value leads directly to senior reps).",
     ],
@@ -89,7 +89,7 @@ const layers = [
     problem:
       "Sales teams are flying blind, lacking context when they finally take over a conversation. Data is siloed, making it impossible to measure system performance or pinpoint drop-offs.",
     solution:
-      "A centralized, unified dashboard where human operators take control. See exactly what the AI has done and step in seamlessly.",
+      "A centralized operator workspace where your team stays in control. Inspect every automated draft and step in directly when approval is needed.",
     outcome: "Faster handoffs, clearer priorities, and a system your team can actually trust in production.",
     features: [
       "Unified lead pipeline and conversation history.",
@@ -418,7 +418,7 @@ function SolutionsContent() {
               <p className="mt-6 text-lg leading-relaxed text-zinc-300">
                 Our systems aren{"'"}t designed to replace your sales team; they are designed
                 to protect their time. The system handles the 80% of repetitive, low-value
-                interactions, seamlessly handing off the qualified 20% to your operators
+                interactions, directly routing the qualified 20% to your operators
                 with full context.
               </p>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400">

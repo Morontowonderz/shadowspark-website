@@ -4,7 +4,7 @@ import { marketingMetadata } from '@/lib/seo';
 export const metadata: Metadata = marketingMetadata(
   '/pricing',
   'Pricing',
-  'Review illustrative ShadowSpark pilot configurations and request pricing for a scoped deployment.',
+  'Review scoped ShadowSpark 4-week pilot configurations and request pricing for your deployment.',
 );
 
 import Link from "next/link";
