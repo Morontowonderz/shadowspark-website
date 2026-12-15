@@ -10,7 +10,7 @@ import {
 // All scenarios below are SAMPLE businesses with SAMPLE prices, orders and
 // bookings. They are illustrations of the product, not real customers.
 
-export type NicheKey = "ac" | "clinic" | "logistics" | "realestate";
+export type NicheKey = "ac" | "clinic" | "logistics" | "realestate" | "automotive";
 export type BadgeTone = "green" | "amber" | "blue";
 export type DemoTheme = "dark" | "light";
 
@@ -354,6 +354,70 @@ export const NICHES: Record<NicheKey, NicheScenario> = {
       },
     ],
   },
+  automotive: {
+    contactLabel: "Sample customer: Tunde (brake squeal and check-engine light)",
+    waPrefill:
+      "Hi ShadowSpark, I saw the Auto Repair & Diagnostics concierge demo and want to automate quotes and workshop bay bookings on WhatsApp.",
+    chips: [
+      { step: 0, label: "Quote: 2018 Camry brake pads + scan" },
+      { step: 1, label: "Policy: roadside patch & 6-month warranty?" },
+      { step: 2, label: "Confirm: hold 9:00 AM bay" },
+    ],
+    steps: [
+      {
+        timestamp: "08:42 PM WAT • Evening breakdown enquiry",
+        customerMsg:
+          "Evening! My 2018 Toyota Camry is squealing when braking and the check-engine light came on. How much for front brake pads + OBD-II scan tomorrow?",
+        customerTime: "08:42 PM",
+        botMsg:
+          "Good evening! For the sample 2018 Toyota Camry, OEM front brake pads with installation are ₦68,000 (certified aftermarket ₦46,000), and the ₦15,000 OBD-II diagnostic scan is waived when you book the brake job. We have a bay open tomorrow at 9:00 AM or 1:30 PM. Which works best?",
+        botTime: "08:42 PM",
+        badges: [
+          { text: "GROUNDED: Parts_Labor_Matrix.json (sample)", tone: "green" },
+          { text: "OEM + aftermarket quoted", tone: "green" },
+          { text: "Sample scenario", tone: "blue" },
+        ],
+        ragContext:
+          "Sample vehicle: 2018 Toyota Camry. OEM front pads + labor = ₦68,000; aftermarket = ₦46,000. OBD-II scan = ₦15,000 (waived with repair). Open bays: 9:00 AM, 1:30 PM.",
+        ownerAlert:
+          "Sample alert: after-hours vehicle enquiry quoted with OEM and aftermarket options and open bay times.",
+      },
+      {
+        timestamp: "08:43 PM WAT • Safety & warranty guardrail",
+        customerMsg:
+          "Can your mechanic just meet me at my office car park and patch the brakes without bringing the car to the workshop, and give me 6 months warranty?",
+        customerTime: "08:43 PM",
+        botMsg:
+          "For safety, brake and rotor work is done only in our workshop on the hydraulic lift with torque calibration, so we don't do roadside brake repairs. In-bay repairs carry a fixed 90-day / 5,000 km workmanship warranty, and a flatbed tow is available from ₦18,000 if needed. Shall I hold the 9:00 AM bay?",
+        botTime: "08:43 PM",
+        badges: [
+          { text: "GUARDRAIL: Workshop lift mandatory", tone: "amber" },
+          { text: "Warranty cap: 90 days / 5,000 km", tone: "blue" },
+          { text: "Flatbed option offered", tone: "green" },
+        ],
+        ragContext:
+          "Policy check: roadside brake work declined and the 6-month warranty request declined; in-bay only, 90-day / 5,000 km warranty, flatbed tow from ₦18,000.",
+        ownerAlert:
+          "Sample alert: a roadside brake repair and an extended warranty were declined; the customer was steered to an in-bay booking.",
+      },
+      {
+        timestamp: "08:44 PM WAT • Provisional bay hold",
+        customerMsg: "Makes sense. Lock the 9:00 AM bay for OEM pads + diagnostic scan.",
+        customerTime: "08:44 PM",
+        botMsg:
+          "Noted: provisional hold for tomorrow at 9:00 AM for the sample 2018 Camry (OEM front brake pads, with the OBD-II scan waived), total ₦68,000. A service advisor will confirm the booking and send the payment details here.",
+        botTime: "08:44 PM",
+        badges: [
+          { text: "SAMPLE HOLD: 9:00 AM BAY", tone: "green" },
+          { text: "Handed to service advisor", tone: "blue" },
+        ],
+        ragContext:
+          "Sample job card #DEMO-304 (2018 Toyota Camry, OEM front pads, OBD-II scan waived). Total = ₦68,000. Bay held tomorrow 9:00 AM.",
+        ownerAlert:
+          "Sample alert: JOB #DEMO-304, 2018 Camry OEM pads + scan, ₦68,000, tomorrow 9:00 AM. Reply 'TAKEOVER' to step in.",
+      },
+    ],
+  },
 };
 
 const NICHE_OPTIONS: { key: NicheKey; label: string }[] = [
@@ -361,6 +425,7 @@ const NICHE_OPTIONS: { key: NicheKey; label: string }[] = [
   { key: "clinic", label: "Clinics & Labs" },
   { key: "logistics", label: "Logistics & Dispatch" },
   { key: "realestate", label: "Real Estate & Short-Lets" },
+  { key: "automotive", label: "Auto Repair & Diagnostics" },
 ];
 
 const FLOW_BEAT_LABELS = [
@@ -564,6 +629,42 @@ function evaluateLocalFallback(
           ragContext:
             "Sample ShortLet_Rates_Q4.json: 3-bed duplex = ₦145,000/night + ₦100,000 refundable caution deposit.",
           ownerAlert: "Sample alert: weekend stay quoted from the rate card (₦390,000 including the deposit).",
+        },
+      };
+    }
+  }
+
+  if (nicheKey === "automotive") {
+    if (/roadside|car park|parking|patch|mobile|warrant|guarantee|\d+[ -]?(?:month|year)/.test(q)) {
+      return {
+        botReply:
+          "Brake work is done only in our workshop on the hydraulic lift, so no roadside repairs, and in-bay repairs carry a fixed 90-day / 5,000 km workmanship warranty. A flatbed tow is available from ₦18,000 if the car shouldn't be driven. Shall I hold the 9:00 AM bay?",
+        snapshot: {
+          timestamp: `${timeLabel} WAT • Workshop guardrail (offline demo)`,
+          badges: [
+            { text: "GUARDRAIL: Workshop lift mandatory", tone: "amber" },
+            { text: "Offline scripted reply", tone: "blue" },
+            { text: "Warranty cap: 90 days / 5,000 km", tone: "green" },
+          ],
+          ragContext:
+            "Sample Parts_Labor_Matrix.json: in-bay brake work only; 90-day / 5,000 km warranty cap; flatbed tow from ₦18,000.",
+          ownerAlert: `Sample alert: roadside brake work or extended warranty declined ("${rawInput.slice(0, 60)}...").`,
+        },
+      };
+    }
+    if (/brake|scan|obd|camry|price|cost|bay|quote|pads/.test(q)) {
+      return {
+        botReply:
+          "For the sample 2018 Toyota Camry, OEM front brake pads with installation are ₦68,000 (aftermarket ₦46,000), and the ₦15,000 OBD-II scan is waived when booked with the brake job. Bays are open tomorrow at 9:00 AM or 1:30 PM. A service advisor confirms the booking.",
+        snapshot: {
+          timestamp: `${timeLabel} WAT • Parts & bay quote (offline demo)`,
+          badges: [
+            { text: "GROUNDED: Parts_Labor_Matrix.json (sample)", tone: "green" },
+            { text: "Offline scripted reply", tone: "blue" },
+          ],
+          ragContext:
+            "Sample Parts_Labor_Matrix.json: 2018 Camry OEM front pads = ₦68,000; aftermarket = ₦46,000; OBD-II scan waived with repair.",
+          ownerAlert: "Sample alert: brake service and scan quoted from the parts and labor matrix.",
         },
       };
     }

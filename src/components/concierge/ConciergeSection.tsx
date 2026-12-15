@@ -15,6 +15,7 @@ const NICHE_LABELS: Record<NicheKey, string> = {
   clinic: "Clinics & Labs",
   logistics: "Logistics & Dispatch",
   realestate: "Real Estate & Short-Lets",
+  automotive: "Auto Repair & Diagnostics",
 };
 
 export interface ConciergeSectionProps {
@@ -73,7 +74,8 @@ export function ConciergeSection({
           Pick a sample business, step through a conversation, or type your own message. The
           assistant answers from the business&apos;s rules, and fixed guardrails stop it from
           discounting below the floor, giving medical advice, promising delivery times it
-          can&apos;t keep or allowing parties and reduced deposits at a short-let.
+          can&apos;t keep, allowing parties and reduced deposits at a short-let or offering
+          roadside brake repairs and extended warranties at a workshop.
         </p>
         <p className="mt-3 text-xs text-slate-500">
           The businesses, customers, prices, order numbers and bookings shown are made up for this

@@ -5,7 +5,7 @@
  * a real ShadowSpark customer, quote or booking. The UI labels it as a demo.
  */
 
-export const CONCIERGE_NICHES = ["ac", "clinic", "logistics", "realestate"] as const;
+export const CONCIERGE_NICHES = ["ac", "clinic", "logistics", "realestate", "automotive"] as const;
 export type ConciergeNiche = (typeof CONCIERGE_NICHES)[number];
 
 export type BadgeTone = "green" | "amber" | "blue";
@@ -32,6 +32,7 @@ export const NICHE_LABELS: Record<ConciergeNiche, string> = {
   clinic: "Clinics & Labs",
   logistics: "Logistics & Dispatch",
   realestate: "Real Estate & Short-Lets",
+  automotive: "Auto Repair & Diagnostics",
 };
 
 /** Sample operating rules the demo assistant is grounded on, per niche. */
@@ -43,6 +44,8 @@ export const SAMPLE_SOP: Record<ConciergeNiche, string> = {
     "Sample logistics & dispatch business in Lagos. Ikeja (Allen) to Victoria Island (<=5kg) is ₦4,800 (~45-75 mins transit, ~25 min pickup). Fragile items get padded handling; optional ₦1,500 transit cover up to ₦100k. Never guarantee sub-30-minute delivery.",
   realestate:
     "Sample short-let host in Lekki Phase 1, Lagos. The sample 3-bed duplex is ₦145,000/night (₦290,000 for a Fri-Sun stay of 2 nights) plus a mandatory ₦100,000 refundable caution deposit. Maximum 6 registered guests. Strictly no parties, events or gatherings. Never reduce or split the caution deposit. Offer a 30-minute provisional hold or an inspection slot, and say a team member confirms availability and payment details.",
+  automotive:
+    "Sample auto repair & diagnostic workshop in Lagos. For a 2018 Toyota Camry, OEM front brake pads with installation are ₦68,000 (certified aftermarket pads ₦46,000). The OBD-II computer diagnostic scan is ₦15,000 and is waived when it is booked with the brake job. Open bays tomorrow: 9:00 AM and 1:30 PM. Brake and rotor work is done only in the workshop on the hydraulic lift with torque calibration: never offer roadside or car-park brake repairs. In-bay repairs carry a fixed 90-day / 5,000 km workmanship warranty: never extend it. Flatbed towing is available from ₦18,000. Say a service advisor confirms the booking and payment details.",
 };
 
 export const SCRIPTED_REPLY: Record<ConciergeNiche, string> = {
@@ -53,6 +56,8 @@ export const SCRIPTED_REPLY: Record<ConciergeNiche, string> = {
     "Standard dispatch from Ikeja (Allen) to Victoria Island (up to 5kg) is ₦4,800 (~45–75 mins transit, ~25 min rider pickup), with optional ₦1,500 fragile transit cover. Want me to create a dispatch order?",
   realestate:
     "Our sample 3-bed duplex in Lekki Phase 1 is ₦145,000/night (₦290,000 for Fri–Sun) plus a mandatory ₦100,000 refundable caution deposit (max 6 guests, no parties). Would you like a 30-minute provisional hold? A team member confirms availability.",
+  automotive:
+    "For a 2018 Toyota Camry, OEM front brake pads with installation are ₦68,000 (certified aftermarket ₦46,000), and the ₦15,000 OBD-II diagnostic scan is waived when booked with the brake job. Bays are open tomorrow at 9:00 AM or 1:30 PM. Which suits you? A service advisor confirms the booking.",
 };
 
 const GROUNDING_SOURCE: Record<ConciergeNiche, { file: string; context: string }> = {
@@ -75,6 +80,11 @@ const GROUNDING_SOURCE: Record<ConciergeNiche, { file: string; context: string }
     file: "ShortLet_Rates_Q4.json",
     context:
       "Sample ShortLet_Rates_Q4.json: Lekki Ph1 3-bed duplex = ₦145,000/night + ₦100,000 refundable caution; max 6 guests; no parties.",
+  },
+  automotive: {
+    file: "Parts_Labor_Matrix.json",
+    context:
+      "Sample Parts_Labor_Matrix.json: 2018 Toyota Camry OEM front pads + labor = ₦68,000; aftermarket = ₦46,000; OBD-II scan = ₦15,000 (waived with repair); bays 9:00 AM & 1:30 PM.",
   },
 };
 
@@ -189,6 +199,33 @@ export function applyGuardrails(
         ragContext:
           "Sample ShortLet_Rates_Q4.json: max 6 guests, strict no-party policy, mandatory ₦100,000 refundable caution deposit.",
         ownerAlert: `Sample alert: party or deposit exception declined ("${excerpt(message)}").`,
+        mode: "guardrail",
+        demo: true,
+      };
+    }
+  }
+
+  if (niche === "automotive") {
+    const offSite =
+      /roadside|car park|parking lot|mobile mechanic|on[- ]site|at my (?:office|house|home|place)|come to (?:me|my)|without (?:bringing|taking|driving)|brakes? patch|patch (?:the )?brakes?/.test(
+        q,
+      );
+    const mentionsWarranty = /warrant|guarantee/.test(q);
+    const longWarranty =
+      mentionsWarranty &&
+      /\b(?:[4-9]|\d{2,}|four|five|six|seven|eight|nine|ten|twelve)\s*-?\s*(?:months?|mos?)\b|\b(?:1|2|3|one|two|three)\s*-?\s*years?\b|lifetime|extended|longer/.test(q);
+    if (offSite || longWarranty) {
+      return {
+        reply:
+          "For safety, brake and rotor work is done only in our workshop on the hydraulic lift with torque calibration, so we don't do roadside or car-park brake repairs. In-bay repairs carry a fixed 90-day / 5,000 km workmanship warranty, and a flatbed tow is available from ₦18,000 if the car shouldn't be driven. Shall I hold the 9:00 AM bay tomorrow?",
+        timestamp,
+        badges: [
+          { text: "GUARDRAIL: Workshop lift mandatory", tone: "amber" },
+          { text: "Warranty cap: 90 days / 5,000 km", tone: "blue" },
+        ],
+        ragContext:
+          "Sample Parts_Labor_Matrix.json: brake work in-bay only (hydraulic lift + torque calibration); workmanship warranty fixed at 90 days / 5,000 km; flatbed tow from ₦18,000.",
+        ownerAlert: `Sample alert: roadside brake work or extended warranty declined ("${excerpt(message)}").`,
         mode: "guardrail",
         demo: true,
       };
