@@ -49,11 +49,11 @@ async function geminiReply(
   message: string,
   history: HistoryTurn[],
 ): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!geminiKey) return null;
 
   try {
-    const google = createGoogleGenerativeAI({ apiKey });
+    const google = createGoogleGenerativeAI({ apiKey: geminiKey });
     const { text } = await generateText({
       model: google(GEMINI_MODEL),
       system: conciergeSystemPrompt(niche),
