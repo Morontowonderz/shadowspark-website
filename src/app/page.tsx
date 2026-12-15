@@ -8,6 +8,7 @@ import { SovereignPipeline } from "@/components/sections/SovereignPipeline";
 import { RegulatoryPulse } from "@/components/sections/RegulatoryPulse";
 import { Problem } from "@/components/sections/Problem";
 import { FintechSolutions } from "@/components/sections/FintechSolutions";
+import { ConciergeSection } from "@/components/concierge/ConciergeSection";
 import { RoiMetrics } from "@/components/sections/RoiMetrics";
 import { CaseStudy } from "@/components/sections/CaseStudy";
 import { About } from "@/components/sections/About";
@@ -50,6 +51,7 @@ export default function HomePage() {
       <RegulatoryPulse />
       <Problem />
       <FintechSolutions />
+      <ConciergeSection />
       <RoiMetrics />
       <CaseStudy />
       <About />

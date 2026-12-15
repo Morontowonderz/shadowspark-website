@@ -25,6 +25,7 @@ import { Footer } from "@/components/sections/Footer";
 import { Navigation } from "@/components/sections/Navigation";
 import { trackMetaEvent, trackMetaLead } from "@/components/meta-events";
 import { gaEvent } from "@/components/google-analytics";
+import { shadowsparkWhatsAppUrl } from "@/lib/contact-channels";
 
 type Status = "SUBMITTED" | "KYC_PENDING" | "KYC_VERIFIED" | "APPROVED" | "DISBURSED";
 
@@ -694,7 +695,7 @@ export default function DemoPage() {
                 <ArrowRight className="h-5 w-5" />
               </BookDemoButton>
               <a
-                href="https://wa.me/2348038878918"
+                href={shadowsparkWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-transparent px-8 py-4 text-sm font-bold text-slate-100 transition-colors hover:border-slate-500 hover:bg-slate-900"
