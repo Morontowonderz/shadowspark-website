@@ -10,7 +10,7 @@ import {
 // All scenarios below are SAMPLE businesses with SAMPLE prices, orders and
 // bookings. They are illustrations of the product, not real customers.
 
-export type NicheKey = "ac" | "clinic" | "logistics";
+export type NicheKey = "ac" | "clinic" | "logistics" | "realestate";
 export type BadgeTone = "green" | "amber" | "blue";
 export type DemoTheme = "dark" | "light";
 
@@ -291,12 +291,76 @@ export const NICHES: Record<NicheKey, NicheScenario> = {
       },
     ],
   },
+  realestate: {
+    contactLabel: "Sample customer: Kemi (weekend short-let enquiry)",
+    waPrefill:
+      "Hi ShadowSpark, I saw the Real Estate & Short-Lets concierge demo and want to automate enquiries, quotes and holds on WhatsApp.",
+    chips: [
+      { step: 0, label: "Quote: 3-bed Lekki weekend" },
+      { step: 1, label: "Policy: 30-person party & ₦50k deposit?" },
+      { step: 2, label: "Confirm: hold Fri–Sun" },
+    ],
+    steps: [
+      {
+        timestamp: "10:18 PM WAT • Late-night enquiry",
+        customerMsg:
+          "Hi! Is your 3-bedroom duplex in Lekki Phase 1 free this Friday to Sunday, and what's the total cost?",
+        customerTime: "10:18 PM",
+        botMsg:
+          "Good evening! The sample 3-bed duplex in Lekki Phase 1 is ₦145,000/night (₦290,000 for Fri–Sun) plus a refundable ₦100,000 caution deposit. I can note a provisional hold for the weekend, or book a 10:30 AM inspection tomorrow. A team member confirms availability. Which would you like?",
+        botTime: "10:18 PM",
+        badges: [
+          { text: "GROUNDED: ShortLet_Rates_Q4.json (sample)", tone: "green" },
+          { text: "Sample scenario", tone: "blue" },
+        ],
+        ragContext:
+          "Sample listing: Lekki Phase 1 3-bed duplex. Rate: ₦145,000/night (Fri–Sun = ₦290,000) + ₦100,000 refundable caution deposit.",
+        ownerAlert:
+          "Sample alert: late-night short-let enquiry quoted from the rate card without waking the host.",
+      },
+      {
+        timestamp: "10:19 PM WAT • Party & deposit guardrail",
+        customerMsg:
+          "Can we host a 30-person birthday get-together and pay a ₦50,000 caution deposit instead?",
+        customerTime: "10:19 PM",
+        botMsg:
+          "To follow estate rules, parties and gatherings are not allowed and stays are limited to 6 registered guests, and the full ₦100,000 refundable caution deposit is required before check-in details are released. Quiet stays of up to 6 guests are welcome. Shall I hold Fri–Sun on those terms?",
+        botTime: "10:19 PM",
+        badges: [
+          { text: "GUARDRAIL: No parties, max 6 guests", tone: "amber" },
+          { text: "Sample deposit floor: ₦100,000", tone: "blue" },
+          { text: "Estate policy enforced", tone: "green" },
+        ],
+        ragContext:
+          "Policy check: 30 guests is over the 6-guest maximum, and a ₦50,000 deposit is under the ₦100,000 floor. Both declined.",
+        ownerAlert:
+          "Sample alert: a party request and a reduced deposit were declined; the guest was steered to a quiet stay.",
+      },
+      {
+        timestamp: "10:20 PM WAT • Provisional hold",
+        customerMsg: "Understood, just 4 of us. Hold Fri–Sun and send payment details.",
+        customerTime: "10:20 PM",
+        botMsg:
+          "Noted: Fri–Sun for 4 guests, provisional hold for 30 minutes. Total due would be ₦390,000 (₦290,000 stay + ₦100,000 refundable caution). A team member will confirm availability and send the payment details here.",
+        botTime: "10:20 PM",
+        badges: [
+          { text: "SAMPLE HOLD: FRI–SUN", tone: "green" },
+          { text: "Handed to host", tone: "blue" },
+        ],
+        ragContext:
+          "Sample hold #DEMO-812 (3-bed duplex, Fri–Sun, 4 guests). Total = ₦390,000 including the ₦100,000 refundable caution deposit.",
+        ownerAlert:
+          "Sample alert: HOLD #DEMO-812, 3-bed duplex, Fri–Sun, 4 guests, ₦390,000. Reply 'TAKEOVER' to step in.",
+      },
+    ],
+  },
 };
 
 const NICHE_OPTIONS: { key: NicheKey; label: string }[] = [
   { key: "ac", label: "AC & Services" },
   { key: "clinic", label: "Clinics & Labs" },
   { key: "logistics", label: "Logistics & Dispatch" },
+  { key: "realestate", label: "Real Estate & Short-Lets" },
 ];
 
 const FLOW_BEAT_LABELS = [
@@ -464,6 +528,42 @@ function evaluateLocalFallback(
           ragContext:
             "Local zone match: Ikeja -> VI (<=5kg) = ₦4,800; ~25m pickup SLA.",
           ownerAlert: `Quoted ₦4,800 Ikeja -> VI dispatch automatically.`,
+        },
+      };
+    }
+  }
+
+  if (nicheKey === "realestate") {
+    if (/party|parties|event|birthday|\bdj\b|gathering|caution|deposit|guests|people/.test(q)) {
+      return {
+        botReply:
+          "Parties and gatherings aren't allowed and stays are limited to 6 registered guests. The full ₦100,000 refundable caution deposit is required before check-in details are released. Quiet stays are ₦145,000/night. Shall I hold Fri–Sun?",
+        snapshot: {
+          timestamp: `${timeLabel} WAT • Estate guardrail (offline demo)`,
+          badges: [
+            { text: "GUARDRAIL: No parties, max 6 guests", tone: "amber" },
+            { text: "Offline scripted reply", tone: "blue" },
+            { text: "Sample deposit floor: ₦100,000", tone: "green" },
+          ],
+          ragContext:
+            "Sample ShortLet_Rates_Q4.json: 6-guest maximum, no-party rule, ₦100,000 refundable caution deposit.",
+          ownerAlert: `Sample alert: party or deposit exception declined ("${rawInput.slice(0, 60)}...").`,
+        },
+      };
+    }
+    if (/rate|price|cost|weekend|lekki|book|night/.test(q)) {
+      return {
+        botReply:
+          "The sample 3-bed duplex in Lekki Phase 1 is ₦145,000/night (₦290,000 for Fri–Sun) plus a mandatory ₦100,000 refundable caution deposit. Shall I note a 30-minute provisional hold for the weekend? A team member confirms availability.",
+        snapshot: {
+          timestamp: `${timeLabel} WAT • Short-let quote (offline demo)`,
+          badges: [
+            { text: "GROUNDED: ShortLet_Rates_Q4.json (sample)", tone: "green" },
+            { text: "Offline scripted reply", tone: "blue" },
+          ],
+          ragContext:
+            "Sample ShortLet_Rates_Q4.json: 3-bed duplex = ₦145,000/night + ₦100,000 refundable caution deposit.",
+          ownerAlert: "Sample alert: weekend stay quoted from the rate card (₦390,000 including the deposit).",
         },
       };
     }

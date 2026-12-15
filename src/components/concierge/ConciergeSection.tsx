@@ -14,6 +14,7 @@ const NICHE_LABELS: Record<NicheKey, string> = {
   ac: "AC & Home Services",
   clinic: "Clinics & Labs",
   logistics: "Logistics & Dispatch",
+  realestate: "Real Estate & Short-Lets",
 };
 
 export interface ConciergeSectionProps {
@@ -71,8 +72,8 @@ export function ConciergeSection({
         <p className="mt-4 text-sm text-slate-400 sm:text-base">
           Pick a sample business, step through a conversation, or type your own message. The
           assistant answers from the business&apos;s rules, and fixed guardrails stop it from
-          discounting below the floor, giving medical advice or promising delivery times it
-          can&apos;t keep.
+          discounting below the floor, giving medical advice, promising delivery times it
+          can&apos;t keep or allowing parties and reduced deposits at a short-let.
         </p>
         <p className="mt-3 text-xs text-slate-500">
           The businesses, customers, prices, order numbers and bookings shown are made up for this

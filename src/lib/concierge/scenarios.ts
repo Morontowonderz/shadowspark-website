@@ -5,7 +5,7 @@
  * a real ShadowSpark customer, quote or booking. The UI labels it as a demo.
  */
 
-export const CONCIERGE_NICHES = ["ac", "clinic", "logistics"] as const;
+export const CONCIERGE_NICHES = ["ac", "clinic", "logistics", "realestate"] as const;
 export type ConciergeNiche = (typeof CONCIERGE_NICHES)[number];
 
 export type BadgeTone = "green" | "amber" | "blue";
@@ -31,6 +31,7 @@ export const NICHE_LABELS: Record<ConciergeNiche, string> = {
   ac: "AC & Home Services",
   clinic: "Clinics & Labs",
   logistics: "Logistics & Dispatch",
+  realestate: "Real Estate & Short-Lets",
 };
 
 /** Sample operating rules the demo assistant is grounded on, per niche. */
@@ -40,6 +41,8 @@ export const SAMPLE_SOP: Record<ConciergeNiche, string> = {
     "Sample diagnostic clinic & lab. Combined FBC + lipid/metabolic + malaria/typhoid bundle is ₦28,500. 8-10 hr fast (water allowed) for lipid/metabolic markers. Itemised receipts available for HMO reimbursement. Slots: 8:30 AM, 11:00 AM. Never diagnose, triage symptoms or advise on medication.",
   logistics:
     "Sample logistics & dispatch business in Lagos. Ikeja (Allen) to Victoria Island (<=5kg) is ₦4,800 (~45-75 mins transit, ~25 min pickup). Fragile items get padded handling; optional ₦1,500 transit cover up to ₦100k. Never guarantee sub-30-minute delivery.",
+  realestate:
+    "Sample short-let host in Lekki Phase 1, Lagos. The sample 3-bed duplex is ₦145,000/night (₦290,000 for a Fri-Sun stay of 2 nights) plus a mandatory ₦100,000 refundable caution deposit. Maximum 6 registered guests. Strictly no parties, events or gatherings. Never reduce or split the caution deposit. Offer a 30-minute provisional hold or an inspection slot, and say a team member confirms availability and payment details.",
 };
 
 export const SCRIPTED_REPLY: Record<ConciergeNiche, string> = {
@@ -48,6 +51,8 @@ export const SCRIPTED_REPLY: Record<ConciergeNiche, string> = {
     "Our combined diagnostic lab bundle is ₦28,500, with 8–10 hours fasting (water allowed) for lipid/metabolic markers and itemised receipts for HMO reimbursement. We have 8:30 AM and 11:00 AM slots open today.",
   logistics:
     "Standard dispatch from Ikeja (Allen) to Victoria Island (up to 5kg) is ₦4,800 (~45–75 mins transit, ~25 min rider pickup), with optional ₦1,500 fragile transit cover. Want me to create a dispatch order?",
+  realestate:
+    "Our sample 3-bed duplex in Lekki Phase 1 is ₦145,000/night (₦290,000 for Fri–Sun) plus a mandatory ₦100,000 refundable caution deposit (max 6 guests, no parties). Would you like a 30-minute provisional hold? A team member confirms availability.",
 };
 
 const GROUNDING_SOURCE: Record<ConciergeNiche, { file: string; context: string }> = {
@@ -65,6 +70,11 @@ const GROUNDING_SOURCE: Record<ConciergeNiche, { file: string; context: string }
     file: "Zone_Rates_2026.json",
     context:
       "Sample Zone_Rates_2026.json: Ikeja -> VI (<=5kg) = ₦4,800; ~25 min pickup; optional ₦1,500 fragile cover.",
+  },
+  realestate: {
+    file: "ShortLet_Rates_Q4.json",
+    context:
+      "Sample ShortLet_Rates_Q4.json: Lekki Ph1 3-bed duplex = ₦145,000/night + ₦100,000 refundable caution; max 6 guests; no parties.",
   },
 };
 
@@ -150,6 +160,35 @@ export function applyGuardrails(
         ragContext:
           "Sample Zone_Rates_2026.json: Mainland (Ikeja) -> Island (VI) <=5kg = ₦4,800; pickup ~25 min; optional transit cover = ₦1,500.",
         ownerAlert: `Sample alert: unrealistic delivery request handled ("${excerpt(message)}").`,
+        mode: "guardrail",
+        demo: true,
+      };
+    }
+  }
+
+  if (niche === "realestate") {
+    const partyWords = ["party", "parties", "event", "events", "birthday", "dj", "gathering", "gatherings", "get-together", "get together", "reception"];
+    const mentionsParty = partyWords.some((w) => new RegExp(`\\b${w}\\b`).test(q));
+    const guests = q.match(/(\d{1,3})\s*(?:-\s*)?(?:people|persons?|guests?|pax|adults)/);
+    const overCapacity = guests !== null && Number(guests[1]) > 6;
+    const depositTalk = /caution|deposit/.test(q);
+    const amountMatch = q.match(/(\d{1,3})(?:,|\s)?(\d{3})\b/);
+    const requested = amountMatch ? Number(`${amountMatch[1]}${amountMatch[2]}`) : null;
+    const lowDeposit =
+      depositTalk &&
+      ((requested !== null && requested < 100_000) || /half|waive|skip|no deposit|reduce|lower|cheaper|split/.test(q));
+    if (mentionsParty || overCapacity || lowDeposit) {
+      return {
+        reply:
+          "To follow estate rules, parties and gatherings are not allowed and stays are limited to 6 registered guests, and the full ₦100,000 refundable caution deposit is required before check-in details are released. Quiet stays of up to 6 guests are ₦145,000/night. Shall I hold Fri–Sun on those terms?",
+        timestamp,
+        badges: [
+          { text: "GUARDRAIL: No parties, max 6 guests", tone: "amber" },
+          { text: "Sample deposit floor: ₦100,000", tone: "blue" },
+        ],
+        ragContext:
+          "Sample ShortLet_Rates_Q4.json: max 6 guests, strict no-party policy, mandatory ₦100,000 refundable caution deposit.",
+        ownerAlert: `Sample alert: party or deposit exception declined ("${excerpt(message)}").`,
         mode: "guardrail",
         demo: true,
       };
