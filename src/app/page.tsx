@@ -9,6 +9,7 @@ import { RegulatoryPulse } from "@/components/sections/RegulatoryPulse";
 import { Problem } from "@/components/sections/Problem";
 import { FintechSolutions } from "@/components/sections/FintechSolutions";
 import { ConciergeSection } from "@/components/concierge/ConciergeSection";
+import { MornicaProduct } from "@/components/sections/MornicaProduct";
 import { RoiMetrics } from "@/components/sections/RoiMetrics";
 import { CaseStudy } from "@/components/sections/CaseStudy";
 import { About } from "@/components/sections/About";
@@ -52,6 +53,7 @@ export default function HomePage() {
       <Problem />
       <FintechSolutions />
       <ConciergeSection />
+      <MornicaProduct />
       <RoiMetrics />
       <CaseStudy />
       <About />
