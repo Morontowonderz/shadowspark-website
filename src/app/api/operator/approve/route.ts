@@ -15,19 +15,16 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "leadId is required" }, { status: 400 });
     }
 
-    await prisma.$transaction([
-      prisma.lead.update({
-        where: { id: leadId },
-        data: {
-          status: "APPROVED",
-          demoApproved: true,
-        },
-      }),
-      prisma.demo.updateMany({
-        where: { leadId },
-        data: { approved: true },
-      }),
-    ]);
+    const approved = await prisma.$transaction(async (tx) => {
+      const changed = await tx.lead.updateMany({
+        where: { id: leadId, status: { not: "MANUAL_TRANSFER_PENDING" } },
+        data: { status: "APPROVED", demoApproved: true },
+      });
+      if (changed.count !== 1) return false;
+      await tx.demo.updateMany({ where: { leadId }, data: { approved: true } });
+      return true;
+    });
+    if (!approved) return NextResponse.json({ error: "Lead not found or manual transfer must be reconciled first" }, { status: 409 });
 
     const lead = await prisma.lead.findUnique({
       where: { id: leadId },
