@@ -14,7 +14,7 @@ import LiveTelemetryPanel from "./LiveTelemetryPanel";
 import { hasAdminIdentity } from "@/lib/auth/authorization";
 import { listWhatsAppEnquiries } from "@/lib/whatsapp/enquiries";
 
-type LeadWithDemo = Prisma.LeadGetPayload<{ include: { demo: true } }>;
+type LeadWithDemo = Prisma.LeadGetPayload<{ include: { demo: true; payments: true } }>;
 type DemoWithLead = Prisma.DemoGetPayload<{ include: { lead: true } }>;
 
 function normalizeStatus(lead: {
@@ -23,6 +23,7 @@ function normalizeStatus(lead: {
   demoApproved: boolean;
   demo: { approved: boolean; slug: string } | null;
 }) {
+  if (lead.status === "MANUAL_TRANSFER_PENDING") return "Transfer Pending" as const;
   if (lead.status === "REJECTED") return "Rejected" as const;
   if (lead.demo?.approved || lead.demoApproved) return "Approved" as const;
   // Show "Paid" if lead has a paymentRef (pending payment) or status is PAID
@@ -39,7 +40,7 @@ export default async function OperatorDashboard() {
 
   const [leads, recentDemos, systemErrors, whatsappEnquiries] = await Promise.all([
     prisma.lead.findMany({
-      include: { demo: true },
+      include: { demo: true, payments: true },
       orderBy: { createdAt: "desc" },
       take: 25,
     }),
@@ -58,10 +59,11 @@ export default async function OperatorDashboard() {
 
   const tableData: OperatorLead[] = leads.map((lead: LeadWithDemo) => {
     const audit = (lead.miniAuditData ?? {}) as Record<string, unknown>;
+    const metadata = (lead.metadata ?? {}) as Record<string, unknown>;
     const name =
       typeof audit.companyName === "string" && audit.companyName
         ? audit.companyName
-        : lead.phoneNumber || 'Unknown';
+        : typeof metadata.company === 'string' ? metadata.company : lead.email || lead.phoneNumber || 'Unknown';
     const business =
       typeof audit.businessType === "string" && audit.businessType
         ? audit.businessType
@@ -76,8 +78,11 @@ export default async function OperatorDashboard() {
     if (!rootUrl && typeof audit.website === 'string') rootUrl = audit.website;
     if (!rootUrl && typeof audit.url === 'string') rootUrl = audit.url;
 
+    const manual = lead.payments.find(payment => payment.reference === lead.paymentRef && payment.status === "manual_pending");
     return {
       id: lead.id,
+      email: lead.email,
+      manualPayment: manual ? { paymentId: manual.id, reference: manual.reference, amountKobo: manual.amount } : null,
       name,
       business,
       status: normalizeStatus(lead),

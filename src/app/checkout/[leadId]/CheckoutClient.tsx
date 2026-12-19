@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PRICING_PACKAGES } from "@/config/pricing";
 import { Button } from "@/components/ui/button";
 
-export default function CheckoutClient({ leadId }: { leadId: string }) {
+export default function CheckoutClient() {
   const [step, setStep] = useState<1 | 2>(1);
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
@@ -14,6 +14,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   const selectedPackage = PRICING_PACKAGES.find(p => p.id === packageId);
 
@@ -22,30 +23,35 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
     setError("");
     setLoading(true);
     try {
-      // 1. Initialize Paystack Transaction
-      const response = await fetch("/api/paystack/initialize", {
+      // An enquiry only: an operator must issue the agreed transfer instructions.
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: companyName,
           email,
-          amount: 100, // $1 Demo Deposit (in kobo)
-          leadId: leadId === "new" ? `new_${Date.now()}` : leadId,
-          metadata: { companyName, goal, packageId }
+          company: companyName,
+          monthlyLeadVolume: leadVolume,
+          message: `Manual demo payment request. Package: ${packageId}. Goal: ${goal}. Pain point: ${painPoint}`,
         }),
       });
-
       const data = await response.json();
-      
-      if (data.status && data.data.authorization_url) {
-        window.location.href = data.data.authorization_url;
-      } else {
-        throw new Error(data.message || "Failed to initialize payment");
-      }
+      if (!response.ok || data.success !== true) throw new Error(data.error || "Request could not be saved");
+      setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
+    } finally {
       setLoading(false);
     }
   }
+
+  if (submitted) return (
+    <section className="max-w-xl mx-auto p-8 bg-zinc-900 rounded-xl border border-emerald-500/20" role="status">
+      <h2 className="text-2xl font-bold text-white">Request received</h2>
+      <p className="mt-3 text-zinc-300">Your request has been recorded. Our team will contact you with the agreed amount, verified account details and a unique payment reference. No payment has been confirmed.</p>
+      <p className="mt-3 text-sm text-zinc-400">Do not transfer funds until you receive those instructions. Your demo will be activated only after our team confirms receipt and completes setup.</p>
+    </section>
+  );
 
   if (step === 1) {
     return (
@@ -60,6 +66,8 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
               id="checkout-company"
               required
               type="text"
+              minLength={2}
+              maxLength={100}
               value={companyName}
               onChange={e => setCompanyName(e.target.value)}
               className="w-full p-3 border border-zinc-700 rounded-md bg-transparent text-white focus:ring-2 focus:ring-emerald-500"
@@ -73,6 +81,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
               id="checkout-email"
               required
               type="email"
+              maxLength={254}
               value={email}
               onChange={e => setEmail(e.target.value)}
               className="w-full p-3 border border-zinc-700 rounded-md bg-transparent text-white focus:ring-2 focus:ring-emerald-500"
@@ -115,6 +124,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
               id="checkout-painpoint"
               required
               value={painPoint}
+              maxLength={1000}
               onChange={e => setPainPoint(e.target.value)}
               className="w-full p-3 border border-zinc-700 rounded-md bg-transparent text-white"
               rows={2}
@@ -128,6 +138,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
               id="checkout-goal"
               required
               value={goal}
+              maxLength={1000}
               onChange={e => setGoal(e.target.value)}
               className="w-full p-3 border border-zinc-700 rounded-md bg-transparent text-white"
               rows={2}
@@ -136,7 +147,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
           </div>
           
           <Button type="submit" className="w-full bg-emerald-600 text-white hover:bg-emerald-500 py-3 mt-4 rounded-md font-medium text-lg">
-            Generate Audit & Continue
+            Review Request
           </Button>
         </form>
       </div>
@@ -145,13 +156,12 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
 
   return (
     <div className="max-w-xl mx-auto p-8 bg-zinc-900 rounded-xl shadow-lg border border-zinc-800">
-      <h2 className="text-2xl font-bold mb-6 text-white">Your Mini-Audit Summary</h2>
+      <h2 className="text-2xl font-bold mb-6 text-white">Review your demo request</h2>
       
       <div className="bg-emerald-950/20 p-5 rounded-lg mb-6 border border-emerald-500/20">
         <h3 className="font-semibold text-emerald-400 mb-2">Analysis for {companyName || "Your Company"}</h3>
         <p className="text-sm text-zinc-300 mb-3">
-          Handling <strong>{leadVolume} leads/month</strong> with a primary pain point of <em>{"\u201C"}{painPoint}{"\u201D"}</em> means significant revenue is currently leaking.
-          The <strong>{selectedPackage?.name}</strong> package is positioned to directly resolve this and achieve your goal to <em>{"\u201C"}{goal}{"\u201D"}</em>.
+          You selected <strong>{selectedPackage?.name}</strong> for {leadVolume} monthly leads. Our team will review your goals and pain points before quoting payment.
         </p>
       </div>
 
@@ -165,17 +175,16 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
       <form onSubmit={handleCheckout} className="space-y-6">
         <div className="bg-zinc-800 p-5 rounded-lg border border-zinc-700">
           <div className="flex justify-between items-center mb-2">
-            <span className="font-medium text-white">Demo Deposit</span>
-            <span className="text-xl font-bold text-white">$1</span>
+            <span className="font-medium text-white">Manual bank transfer</span>
           </div>
           <p className="text-sm text-zinc-400 mb-4">
-            This $1 deposit secures your environment and is <strong>fully credited toward your final deployment</strong>. We use it to prepare a tailored ShadowSpark instance and a guided walkthrough of your funnel.
+            A member of our team will manually issue the payment amount and account details. Submitting this request does not charge you or confirm payment.
           </p>
           
           <div className="flex items-start gap-3 mt-4 pt-4 border-t border-zinc-700">
             <input required type="checkbox" id="terms" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} className="mt-1 w-4 h-4" />
             <label htmlFor="terms" className="text-sm text-zinc-400">
-              I accept the Terms and Privacy Policy, and I understand this $1 deposit is fully credited toward the first invoice if ShadowSpark is deployed.
+              I agree to be contacted about this demo request and understand that payment instructions will be provided separately.
             </label>
           </div>
         </div>
@@ -185,7 +194,7 @@ export default function CheckoutClient({ leadId }: { leadId: string }) {
             Back
           </Button>
           <Button disabled={loading || !termsAccepted} type="submit" className="w-2/3 bg-emerald-600 text-white hover:bg-emerald-500">
-            {loading ? "Processing..." : "Pay $1 & Configure Your Demo"}
+            {loading ? "Submitting..." : "Request Payment Instructions"}
           </Button>
         </div>
       </form>

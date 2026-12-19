@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEMO_FEE_USD } from "@/config/pricing";
+import { legacyPaystackEnabled } from "@/lib/payment-method";
 
 /**
  * POST /api/leads/[id]/initialize-demo-payment
@@ -18,6 +19,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!legacyPaystackEnabled()) return NextResponse.json({ error: "Request manual bank transfer instructions instead" }, { status: 410 });
   try {
     const { id } = await params;
 

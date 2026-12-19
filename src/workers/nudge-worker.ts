@@ -1,4 +1,5 @@
 import { Worker } from "bullmq";
+import { legacyPaystackEnabled } from "@/lib/payment-method";
 import { redis } from "@/lib/redis";
 import { prisma } from "@/lib/prisma";
 import { sendPaymentLinkWhatsApp, sendTextWhatsApp } from "@/lib/whatsapp/send-payment-link";
@@ -17,6 +18,7 @@ const WORKER_NAME = "nudge-worker";
 export const nudgeWorker = new Worker<NudgeJobData>(
   WHATSAPP_NUDGE_QUEUE,
   async (job) => {
+    if (!legacyPaystackEnabled()) return { skipped: true, reason: "manual_transfer_only" };
     const { leadId, phoneNumber, authorizationUrl, amountKobo, tier } = job.data;
 
     console.log(`[NudgeWorker] Processing nudge for lead ${leadId} (${phoneNumber})`);
@@ -59,19 +61,12 @@ export const nudgeWorker = new Worker<NudgeJobData>(
 
     if (!templateResult.success) {
       // Fallback: send as plain text with preview_url enabled
-      // Includes bank transfer fallback for Nigerian users who prefer transfers
       const text = `Hi ${firstName ?? "there"}! 👋
 
 Your ShadowSpark demo is ready! 🚀
 
 💳 *Pay Online (Instant)*
 Pay ${amountNgn} (${tier} tier) → ${authorizationUrl}
-
-🏦 *Bank Transfer Fallback*
-Acct: 0123456789 (ShadowSpark Tech, Zenith Bank)
-Ref: DEMO-${leadId.substring(0, 8).toUpperCase()}
-Amount: ${amountNgn}
-Reply "PAID" with screenshot → Instant approval.
 
 Need help? Just reply to this message.`;
 

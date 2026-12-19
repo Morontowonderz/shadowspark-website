@@ -16,12 +16,15 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader } from "@/components/ui/table";
 import { RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import ManualTransferControls from "./ManualTransferControls";
 
 export type OperatorLead = {
   id: string;
   name: string;
   business: string;
-  status: "New" | "Paid" | "Demo Generated" | "Approved" | "Rejected";
+  status: "New" | "Paid" | "Demo Generated" | "Approved" | "Rejected" | "Transfer Pending";
+  email?: string | null;
+  manualPayment?: { paymentId: string; reference: string; amountKobo: number } | null;
   demoSlug: string | null;
   leadScore: number | null;
   reasoning: string | null;
@@ -30,6 +33,7 @@ export type OperatorLead = {
 };
 
 function statusClasses(status: OperatorLead["status"]) {
+  if (status === "Transfer Pending") return "border-amber-400/20 bg-amber-400/10 text-amber-300";
   if (status === "Approved") return "border-green-400/20 bg-green-400/10 text-green-300";
   if (status === "Demo Generated") return "border-cyan-400/20 bg-cyan-400/10 text-cyan-300";
   if (status === "Paid") return "border-sky-400/20 bg-sky-400/10 text-sky-300";
@@ -41,9 +45,8 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busyId: string | null, updateLead: (id: string, action: "approve" | "reject") => void }) {
+function ActionsCell({ row, busyId, updateLead, updateManual }: { row: Row<OperatorLead>, busyId: string | null, updateLead: (id: string, action: "approve" | "reject") => void, updateManual: (id: string, patch: Partial<OperatorLead>) => void }) {
   const [syncing, setSyncing] = useState(false);
-  const [nudging, setNudging] = useState(false);
   const [forcing, setForcing] = useState(false);
   const lead = row.original;
 
@@ -61,25 +64,6 @@ function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busy
       toast.error(`Sync failed: ${errorMessage(error)}`);
     } finally {
       setSyncing(false);
-    }
-  };
-
-  const handleSendNudge = async (leadId: string) => {
-    setNudging(true);
-    try {
-      const res = await fetch(`/api/leads/${leadId}/initialize-demo-payment`, {
-        method: 'POST',
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error ?? 'Failed to initialize payment');
-      }
-      const data = await res.json();
-      toast.success(`Payment link generated! URL: ${data.authorization_url}`);
-    } catch (error) {
-      toast.error(`Nudge failed: ${errorMessage(error)}`);
-    } finally {
-      setNudging(false);
     }
   };
 
@@ -129,25 +113,15 @@ function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busy
         </button>
       ) : null}
 
-      {/* Payment Nudge — visible for Demo Generated leads without paymentRef */}
-      {lead.status === "Demo Generated" && !lead.paymentRef ? (
-        <button
-          type="button"
-          disabled={nudging || busyId === lead.id}
-          onClick={() => handleSendNudge(lead.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-amber-400 transition-all hover:bg-amber-950/40 disabled:opacity-50"
-        >
-          {nudging ? (
-            <RefreshCw className="h-3 w-3 animate-spin" />
-          ) : (
-            <span className="text-xs">💳</span>
-          )}
-          {nudging ? 'NUDGING...' : 'SEND NUDGE'}
-        </button>
-      ) : null}
+      {((!lead.paymentRef && ["New", "Demo Generated"].includes(lead.status)) || (lead.status === "Transfer Pending" && lead.manualPayment)) && (
+        <ManualTransferControls leadId={lead.id} pending={lead.manualPayment ?? null}
+          onIssued={(payment) => updateManual(lead.id, { status: "Transfer Pending", paymentRef: payment.reference, manualPayment: payment })}
+          onConfirmed={(demoSlug) => updateManual(lead.id, { status: demoSlug ? "Approved" : "Paid", demoSlug, manualPayment: null })} />
+      )}
+      {lead.email && <span className="w-full text-zinc-400 text-xs">{lead.email}</span>}
 
       {/* Force Approve — visible for leads with a pending paymentRef (bank transfer screenshot) */}
-      {lead.paymentRef && (lead.status === "Demo Generated" || lead.status === "Paid") ? (
+      {lead.paymentRef && !lead.paymentRef.startsWith("manual-") && (lead.status === "Demo Generated" || lead.status === "Paid") ? (
         <button
           type="button"
           disabled={forcing || busyId === lead.id}
@@ -163,7 +137,7 @@ function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busy
         </button>
       ) : null}
 
-      <button
+      {lead.status !== "Transfer Pending" && <><button
         type="button"
         disabled={busyId === lead.id}
         onClick={() => updateLead(lead.id, "approve")}
@@ -178,7 +152,7 @@ function ActionsCell({ row, busyId, updateLead }: { row: Row<OperatorLead>, busy
         className="rounded-full border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-400/20 disabled:opacity-50"
       >
         Reject
-      </button>
+      </button></>}
     </div>
   );
 }
@@ -188,6 +162,8 @@ export default function OperatorLeadTable({ data }: { data: OperatorLead[] }) {
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState<OperatorLead[]>(data);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  const updateManual = (id: string, patch: Partial<OperatorLead>) => setRows(current => current.map(row => row.id === id ? { ...row, ...patch } : row));
 
   async function updateLead(leadId: string, action: "approve" | "reject") {
     setBusyId(leadId);
@@ -262,7 +238,7 @@ export default function OperatorLeadTable({ data }: { data: OperatorLead[] }) {
       {
         id: "actions",
         header: "Actions",
-        cell: ({ row }) => <ActionsCell row={row} busyId={busyId} updateLead={updateLead} />,
+        cell: ({ row }) => <ActionsCell row={row} busyId={busyId} updateLead={updateLead} updateManual={updateManual} />,
       },
     ],
     [busyId]
