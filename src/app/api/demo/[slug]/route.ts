@@ -57,19 +57,11 @@ export async function GET(
       },
     });
 
-    const auditData = await getLatestAudit(slug);
-
     if (!demo) {
-      // Mock data for unknown slugs so the UI doesn't crash during exploration
-      return NextResponse.json({
-        id: "mock-" + Date.now(),
-        businessName: slug.toUpperCase().replace(/-/g, " "),
-        niche: "Enterprise Infrastructure",
-        packageRecommendation: "automation",
-        createdAt: new Date().toISOString(),
-        auditMarkdown: auditData,
-      });
+      return NextResponse.json({ error: "Demo not found" }, { status: 404 });
     }
+
+    const auditData = await getLatestAudit(slug);
 
     const miniAuditData = asRecord(demo.lead.miniAuditData);
     const config = asRecord(demo.config);
