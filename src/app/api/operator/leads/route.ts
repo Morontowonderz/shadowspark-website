@@ -11,6 +11,7 @@ type LeadWithDemoAndPayments = Prisma.LeadGetPayload<{
 }>;
 
 function normalizeStatus(lead: LeadWithDemoAndPayments) {
+  if (lead.status === "MANUAL_TRANSFER_PENDING") return "Transfer Pending";
   if (lead.status === "REJECTED") return "Rejected";
   if (lead.demo?.approved || lead.demoApproved) return "Approved";
   if (lead.demo) return "Demo Generated";

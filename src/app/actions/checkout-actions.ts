@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
+import { legacyPaystackEnabled } from "@/lib/payment-method";
 
 export async function processCheckout(leadId: string, data: { 
   companyName: string; 
@@ -9,6 +10,7 @@ export async function processCheckout(leadId: string, data: {
   packageId: string; 
   termsAccepted: boolean; 
 }) {
+  if (!legacyPaystackEnabled()) throw new Error("Request manual bank transfer instructions instead");
   if (!data.termsAccepted) throw new Error("Terms must be accepted");
 
   const demoDepositAmountKobo = 100; // $1 Demo Deposit (in kobo)
@@ -45,6 +47,7 @@ export async function getLeadForPayment(leadId: string) {
 }
 
 export async function verifyPayment(leadId: string, reference: string) {
+  if (!legacyPaystackEnabled()) return { success: false, error: "Manual transfers require operator reconciliation" };
   try {
     // Ideally verify via Paystack API using the reference here.
     // For now, we update the lead and record the payment.
