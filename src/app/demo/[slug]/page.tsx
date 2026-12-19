@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { BookDemoButton } from "@/components/book-demo-button";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { ContextualFooter } from "@/components/ui/ContextualFooter";
@@ -218,8 +219,10 @@ export default async function DemoPreviewPage({ params }: DemoPageProps) {
     include: { lead: true },
   });
 
-  const miniAuditData = asRecord(demo?.lead.miniAuditData);
-  const config = asRecord(demo?.config);
+  if (!demo) notFound();
+
+  const miniAuditData = asRecord(demo.lead.miniAuditData);
+  const config = asRecord(demo.config);
   const recommendedTier = getRecommendation(config, miniAuditData);
   const businessName = pickFirstString(
     miniAuditData,
@@ -231,12 +234,10 @@ export default async function DemoPreviewPage({ params }: DemoPageProps) {
     ["niche", "businessType", "goals"],
     "Revenue intelligence and conversion infrastructure"
   );
-  const createdAt = demo?.createdAt
-    ? new Intl.DateTimeFormat("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(demo.createdAt)
-    : "Awaiting first live session";
+  const createdAt = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(demo.createdAt);
   const [auditMarkdown, indexedInsights] = await Promise.all([
     fetchLatestAuditMarkdown(slug),
     fetchVaultInsights({
