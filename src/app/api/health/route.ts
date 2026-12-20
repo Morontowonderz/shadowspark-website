@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { releaseRevision } from "@/lib/release-revision";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -11,6 +12,7 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     database: "unknown" as string,
     version: process.env.npm_package_version || "1.0.0",
+    revision: releaseRevision(),
     vectorCount: 0,
     threshold: THRESHOLD,
   };
@@ -31,11 +33,11 @@ export async function GET() {
 
     const rawCount = result[0]?.count ?? 0;
     checks.vectorCount = typeof rawCount === "bigint" ? Number(rawCount) : Number(rawCount);
-  } catch (error) {
-    console.error("[api][health] failed to read vector health", error);
+  } catch {
+    console.error("[api][health] failed to read vector health");
     if (checks.status === "ok") checks.status = "degraded";
   }
 
   const statusCode = checks.status === "ok" ? 200 : 503;
-  return NextResponse.json(checks, { status: statusCode });
+  return NextResponse.json(checks, { status: statusCode, headers: { "Cache-Control": "no-store" } });
 }
