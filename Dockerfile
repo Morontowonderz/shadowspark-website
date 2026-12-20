@@ -24,15 +24,22 @@ FROM alpine:3.24 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-# alpine:3.24 and alpine:3.24.2 were last published 2026-09-18, before
-# Alpine rebuilt zlib. No newer base tag exists, so the runner upgrades
-# the package from the 3.24 repo: zlib 1.3.2-r1 fixes CVE-2026-85091
-# (the image otherwise ships 1.3.2-r0). OpenSSL stays floored at 3.5.8
-# (CVE-2026-63073, CVE-2026-75803).
-RUN apk add --no-cache \
+# Keep the runner patched against HIGH CVEs flagged by Trivy on the
+# alpine:3.24 base image:
+# - apk upgrade --no-cache pulls the latest Alpine 3.24 package rebuilds
+# - busybox / busybox-binsh / ssl_client >= 1.37.0-r35 fix CVE-2026-124747,
+#   CVE-2026-140044, CVE-2026-38754
+# - OpenSSL (libcrypto3 / libssl3) >= 3.5.10-r0 fixes CVE-2026-107494,
+#   CVE-2026-124709
+# - zlib >= 1.3.2-r1 fixes CVE-2026-85091
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
     libstdc++ \
-    "libcrypto3>=3.5.8-r0" \
-    "libssl3>=3.5.8-r0" \
+    "busybox>=1.37.0-r35" \
+    "busybox-binsh>=1.37.0-r35" \
+    "ssl_client>=1.37.0-r35" \
+    "libcrypto3>=3.5.10-r0" \
+    "libssl3>=3.5.10-r0" \
     "zlib>=1.3.2-r1"
 
 RUN addgroup --system --gid 1001 nodejs
