@@ -3,6 +3,7 @@
 // to SHADOWSPARK_LEAD_WEBHOOK_URL. If nothing could store the lead, it tells the
 // client to fall back to the prefilled WhatsApp link instead of failing.
 
+import { createHmac } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 
@@ -146,16 +147,22 @@ async function forwardToWebhook(lead: AuditLead): Promise<boolean> {
     }
     return false;
   }
+  const key = process.env.SHADOWSPARK_LEAD_WEBHOOK_SECRET?.trim();
+  if (!key || key.length < 32) return false;
+  const destination = new URL(url);
+  if (destination.protocol !== "https:" || destination.username || destination.password) return false;
+  const body = JSON.stringify({ ...lead, leadSource: AUDIT_LEAD_SOURCE, submittedAt: new Date().toISOString() });
+  const signature = createHmac("sha256", key).update(body).digest("hex");
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...lead, leadSource: AUDIT_LEAD_SOURCE, submittedAt: new Date().toISOString() }),
+      headers: { "Content-Type": "application/json", "X-ShadowSpark-Signature": signature },
+      body,
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(7_000),
     });
-    if (!response.ok) {
+    if (response.status !== 204) {
       console.error("[audit-lead] webhook forward failed", { status: response.status });
       return false;
     }
