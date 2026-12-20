@@ -123,7 +123,10 @@ describe("CI security gate helpers", () => {
   it("floors Alpine OpenSSL packages in the runtime image", () => {
     const dockerfile = readFileSync(join(repositoryRoot, "Dockerfile"), "utf8");
     expect(dockerfile).toContain("FROM alpine:3.24 AS runner");
-    expect(dockerfile).toContain('"libcrypto3>=3.5.8-r0"');
-    expect(dockerfile).toContain('"libssl3>=3.5.8-r0"');
+    expect(dockerfile).toContain('"busybox>=1.37.0-r35"');
+    expect(dockerfile).toContain('"busybox-binsh>=1.37.0-r35"');
+    expect(dockerfile).toContain('"ssl_client>=1.37.0-r35"');
+    expect(dockerfile).toContain('"libcrypto3>=3.5.10-r0"');
+    expect(dockerfile).toContain('"libssl3>=3.5.10-r0"');
   });
 });
