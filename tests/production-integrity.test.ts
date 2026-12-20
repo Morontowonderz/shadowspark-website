@@ -28,7 +28,7 @@ it.each([
 });
 
 it("validates Railway metadata in a checkout", () => {
-  const placeholder = "$Format:%H$";
+  const placeholder = ["$Format", "%H$"].join(":");
   expect(resolveRevision(placeholder, "a".repeat(40))).toBe("a".repeat(40));
   expect(resolveRevision(placeholder, "untrusted text")).toBeNull();
   expect(resolveRevision(placeholder)).toBeNull();
@@ -41,5 +41,6 @@ it("uses the embedded revision before Railway metadata", () => {
 
 it("identifies the real source in a checkout or git archive", () => {
   vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", "a".repeat(40));
-  expect(releaseRevision()).toBe(process.env.TEST_ARCHIVE_SHA ?? "a".repeat(40));
+  const embedded = "$Format:%H$";
+  expect(releaseRevision()).toBe(embedded.startsWith("$") ? "a".repeat(40) : embedded);
 });

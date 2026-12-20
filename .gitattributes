@@ -1,1 +1,2 @@
 src/lib/release-revision.ts export-subst
+tests/production-integrity.test.ts export-subst
