@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/cron/sync-leads/route";
-import { releaseRevision } from "@/lib/release-revision";
+import { releaseRevision, resolveRevision } from "@/lib/release-revision";
 
 const upsert = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/prisma", () => ({ prisma: { lead: { upsert } } }));
@@ -27,9 +27,19 @@ it.each([
   }
 });
 
-it("returns a full commit hash and rejects other deployment metadata", () => {
+it("validates Railway metadata in a checkout", () => {
+  const placeholder = "$Format:%H$";
+  expect(resolveRevision(placeholder, "a".repeat(40))).toBe("a".repeat(40));
+  expect(resolveRevision(placeholder, "untrusted text")).toBeNull();
+  expect(resolveRevision(placeholder)).toBeNull();
+});
+
+it("uses the embedded revision before Railway metadata", () => {
+  expect(resolveRevision("b".repeat(40), "a".repeat(40))).toBe("b".repeat(40));
+  expect(resolveRevision("invalid", "a".repeat(40))).toBeNull();
+});
+
+it("identifies the real source in a checkout or git archive", () => {
   vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", "a".repeat(40));
-  expect(releaseRevision()).toBe("a".repeat(40));
-  vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", "untrusted text");
-  expect(releaseRevision()).toBeNull();
+  expect(releaseRevision()).toBe(process.env.TEST_ARCHIVE_SHA ?? "a".repeat(40));
 });

@@ -3,8 +3,10 @@
 const archiveRevision = "$Format:%H$";
 
 export function releaseRevision(): string | null {
-  const revision = archiveRevision.startsWith("$")
-    ? process.env.RAILWAY_GIT_COMMIT_SHA
-    : archiveRevision;
+  return resolveRevision(archiveRevision, process.env.RAILWAY_GIT_COMMIT_SHA);
+}
+
+export function resolveRevision(archive: string, railway?: string): string | null {
+  const revision = archive.startsWith("$") ? railway : archive;
   return revision && /^[a-f0-9]{40}$/i.test(revision) ? revision : null;
 }
