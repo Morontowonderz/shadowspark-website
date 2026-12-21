@@ -1,3 +1,4 @@
+import { salesAnswer } from "@/lib/rag/sales";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { streamText } from "ai";
 
@@ -57,6 +58,9 @@ export async function POST(req: Request) {
             .pop()?.content || ""
         : "";
     const query = typeof lastUserMsg === "string" ? lastUserMsg : "";
+
+    const curated = !slug ? salesAnswer(query) : null;
+    if (curated) return new Response(curated, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
     const rag = query
       ? await retrieveRagContext({ query, slug }).catch(() => null)
