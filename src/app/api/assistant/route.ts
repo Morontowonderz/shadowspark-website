@@ -64,8 +64,13 @@ export async function POST(req: Request) {
 
     if (!process.env.GEMINI_API_KEY && !slug) {
       const hit = rag?.hits[0];
-      const answer = hit && rag && hit.score >= 0.08 && hit.chunk.url?.startsWith("https://shadowspark-tech.com/")
-        ? [hit.chunk.text.slice(0, 900), hit.chunk.url].join("\n\n")
+      const excerpt = hit?.chunk.text
+        .replace(/^ShadowSpark Open LodgistLive Workspace Explore systems [^#]{0,80}# /, "")
+        .replace(/\s+#{1,3} /g, "\n\n")
+        .replace(/ - /g, "\n• ")
+        .trim();
+      const answer = hit && excerpt && hit.score >= 0.08 && hit.chunk.url?.startsWith("https://shadowspark-tech.com/")
+        ? [excerpt.length > 650 ? excerpt.slice(0, 650).replace(/\s+\S*$/, "") + "…" : excerpt, hit.chunk.url].join("\n\n")
         : "I couldn't verify that from our website. Please visit https://shadowspark-tech.com/contact.";
       return new Response(answer, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
