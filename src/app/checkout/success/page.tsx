@@ -9,25 +9,27 @@ export default async function CheckoutSuccessPage({
   const { reference } = await searchParams;
   
   let demoSlug = null;
+  let paymentRecorded = false;
   if (reference) {
     const payment = await prisma.payment.findUnique({
       where: { reference },
       include: { lead: { include: { demo: true } } },
     });
-    demoSlug = payment?.lead?.demo?.slug;
+    paymentRecorded = payment?.status === "success";
+    demoSlug = paymentRecorded && payment?.lead?.demo?.approved ? payment.lead.demo.slug : null;
   }
 
   return (
     <main className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-6">
       <section className="max-w-md w-full rounded-[2.5rem] border border-zinc-800 bg-zinc-950/90 p-10 text-center shadow-[0_0_80px_rgba(16,149,106,0.1)]">
         <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-600 flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(16,149,106,0.4)]">
-          <span className="text-white font-black text-3xl">✓</span>
+          <span className="text-white font-black text-3xl">{paymentRecorded ? "✓" : "…"}</span>
         </div>
-        <h1 className="text-3xl font-black text-white mb-4">Payment Verified</h1>
+        <h1 className="text-3xl font-black text-white mb-4">{paymentRecorded ? "Payment Recorded" : "Payment Not Confirmed"}</h1>
         <p className="text-zinc-400 mb-10 leading-relaxed">
-          {demoSlug 
-            ? "Your tailored intelligence environment is now ready for review."
-            : "The ShadowSpark system has registered your access. Your environment is being provisioned."}
+          {!paymentRecorded ? "We have not confirmed receipt of this payment. Contact ShadowSpark if you have already paid." : demoSlug
+            ? "Your approved demo is available for review."
+            : "Payment is recorded; your demo still needs provisioning."}
         </p>
         
         <div className="flex flex-col gap-4">

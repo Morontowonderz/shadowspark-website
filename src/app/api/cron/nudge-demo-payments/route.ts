@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { enqueuePaymentNudge } from "@/lib/whatsapp/nudge-queue";
+import { legacyPaystackEnabled } from "@/lib/payment-method";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,8 @@ export async function GET(req: Request) {
     console.log("[NudgeCron] Auth failure");
     return new NextResponse("Unauthorized", { status: 401 });
   }
+
+  if (!legacyPaystackEnabled()) return NextResponse.json({ skipped: true, reason: "manual_transfer_only" });
 
   const results: {
     processed: number;

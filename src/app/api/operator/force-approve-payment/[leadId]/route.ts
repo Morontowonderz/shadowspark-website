@@ -43,6 +43,10 @@ export async function POST(
       return NextResponse.json({ error: "Lead not found" }, { status: 404 });
     }
 
+    if (lead.status === "MANUAL_TRANSFER_PENDING" || lead.paymentRef?.startsWith("manual-")) {
+      return NextResponse.json({ error: "Use manual transfer reconciliation instead" }, { status: 409 });
+    }
+
     // 2. Find the pending payment — prefer the one matching paymentRef, else latest pending
     const pendingPayment = lead.paymentRef
       ? lead.payments.find((p) => p.reference === lead.paymentRef && p.status === "pending")

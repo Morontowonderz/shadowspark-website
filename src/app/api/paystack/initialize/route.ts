@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { legacyPaystackEnabled } from "@/lib/payment-method";
 
 export async function POST(req: Request) {
+  if (!legacyPaystackEnabled()) return NextResponse.json({ error: "Request manual bank transfer instructions instead" }, { status: 410 });
   try {
     const { email, amount, leadId } = await req.json();
     
