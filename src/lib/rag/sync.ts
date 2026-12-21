@@ -1,4 +1,3 @@
-import { openCodeEmbeddings } from "./opencode";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -458,17 +457,14 @@ export async function runRagSync(args: {
 
   console.log(`[rag:sync] Generated ${chunkInputs.length} chunks from ${docs.length} documents`);
 
+  const google = createGoogleGenerativeAI({ apiKey: requireEnv("GEMINI_API_KEY") });
   const embeddingModel = "gemini-embedding-001";
-  const { embeddings } = process.env.OPENCODE_API_KEY?.trim()
-    ? { embeddings: await openCodeEmbeddings(chunkInputs.map(c => c.text), embeddingModel) }
-    : await (async () => {
-        const google = createGoogleGenerativeAI({ apiKey: requireEnv("GEMINI_API_KEY") });
-        const model = google.textEmbeddingModel(embeddingModel);
-        return await embedMany({
-          model,
-          values: chunkInputs.map((c) => c.text),
-        });
-      })();
+  const model = google.textEmbeddingModel(embeddingModel);
+
+  const { embeddings } = await embedMany({
+    model,
+    values: chunkInputs.map((c) => c.text),
+  });
 
   const chunks: RagEmbeddingChunk[] = chunkInputs.map((c, i) => {
     const key = `${c.url ?? "unknown"}\n${c.title ?? ""}\n${c.text}`;

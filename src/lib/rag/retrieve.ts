@@ -1,4 +1,4 @@
-import { openCodeEmbeddings } from "./opencode";
+import { vector } from "./local.mjs";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { embed } from "ai";
 
@@ -41,13 +41,15 @@ export async function retrieveRagContext(args: {
   }
   
   if (!index) {
-    index = await loadRagIndex();
+    index = await loadRagIndex("data/rag/public.json");
+    if (!index && process.env.GEMINI_API_KEY) index = await loadRagIndex();
   }
 
   if (!index || index.chunks.length === 0) return null;
 
-  const { embedding } = process.env.OPENCODE_API_KEY?.trim()
-    ? { embedding: (await openCodeEmbeddings([args.query], index.embeddingModel || "gemini-embedding-001"))[0]! }
+  const local = index.embeddingModel === "tfidf-v1";
+  const { embedding } = local
+    ? { embedding: vector(args.query, index.vocabulary) as number[] }
     : await (async () => {
         const google = createGoogleGenerativeAI({ apiKey: requireEnv("GEMINI_API_KEY") });
         const model = google.textEmbeddingModel(index.embeddingModel || "gemini-embedding-001");
@@ -59,9 +61,15 @@ export async function retrieveRagContext(args: {
 
   const scored = index.chunks
     .map((chunk) => ({ chunk, score: cosineSimilarity(embedding, chunk.embedding) }))
-    .sort((a, b) => b.score - a.score)
+    .filter(hit => !local || hit.score > 0)
+    .sort((a, b) => {
+      const matchesTitle = (hit: RagHit) => local && hit.chunk.title &&
+        args.query.toLowerCase().split(/[^a-z]+/).includes(hit.chunk.title.toLowerCase()) ? 1 : 0;
+      return matchesTitle(b) - matchesTitle(a) || b.score - a.score;
+    })
     .slice(0, args.k ?? 4);
 
+  if (!scored.length) return null;
   const contextLines: string[] = ["RAG_CONTEXT (curated excerpts):"];
   for (const hit of scored) {
     const title = hit.chunk.title ? ` (${hit.chunk.title})` : "";

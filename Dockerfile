@@ -49,6 +49,7 @@ COPY --from=base /usr/local/bin/node /usr/local/bin/node
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/data/rag/public.json ./data/rag/public.json
 
 USER nextjs
 

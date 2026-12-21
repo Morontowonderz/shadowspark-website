@@ -1,39 +1,30 @@
 name: Firecrawl Nightly RAG Sync
-
 on:
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch: {}
-
 permissions:
-  contents: read
-
+  contents: write
+concurrency: public-rag
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
-      - name: Check crawler credentials
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Index approved public pages
         env:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: node scripts/public-rag.mjs
+      - name: Publish changed public index
+        if: github.ref == 'refs/heads/main'
         run: |
-          missing=0
-          for key in FIRECRAWL_API_KEY OPENCODE_API_KEY; do
-            if [[ -z "${!key}" ]]; then
-              echo "::error::Missing Actions secret $key"
-              missing=1
-            fi
-          done
-          exit "$missing"
-
-      - name: Probe embedding availability
-        env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-        run: |
-          node <<'NODE'
-          (async()=>{
-            const r=await fetch("https://opencode.ai/inference/openai/v1/embeddings",{method:"POST",redirect:"error",headers:{Authorization:"Bearer "+process.env.OPENCODE_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:"gemini-embedding-001",input:"ShadowSpark"})});
-            console.log("Embedding status",r.status,"dimensions", (await r.json()).data?.[0]?.embedding?.length || 0);
-          })()
-          NODE
+          git add -- data/rag/public.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(rag): refresh public search index"
+          git push
