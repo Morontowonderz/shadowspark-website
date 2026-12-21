@@ -9,6 +9,7 @@ export type RagEmbeddingChunk = {
 export type RagEmbeddingIndex = {
   version: 1;
   createdAt: string;
+  vocabulary?: [string, number][];
   embeddingModel: string;
   source: {
     rootUrl: string;

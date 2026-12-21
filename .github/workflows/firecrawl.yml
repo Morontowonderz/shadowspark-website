@@ -1,52 +1,30 @@
 name: Firecrawl Nightly RAG Sync
-
 on:
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch: {}
-
 permissions:
   contents: write
-
+concurrency: public-rag
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@11.20.0 --activate
-          pnpm --version
-
-      - run: pnpm i --frozen-lockfile
-
-      - name: RAG sync (crawl -> embed -> data/rag/index.json)
+      - name: Index approved public pages
         env:
-          RAG_SYNC_SKIP_QUEUE: "true"
-          CI: "true"
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RAG_CRAWL_ROOT_URL: https://shadowspark-tech.com
-          RAG_CRAWL_LIMIT: "25"
-        run: pnpm rag:sync
-
-      - name: Commit updated embeddings (if changed)
+        run: node scripts/public-rag.mjs
+      - name: Publish changed public index
+        if: github.ref == 'refs/heads/main'
         run: |
-          if git diff --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
+          git add -- data/rag/public.json
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/rag/index.json
-          git commit -m "chore(rag): nightly sync"
+          git commit -m "chore(rag): refresh public search index"
           git push
