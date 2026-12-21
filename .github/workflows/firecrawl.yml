@@ -13,6 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Check crawler credentials
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          missing=0
+          for key in FIRECRAWL_API_KEY GEMINI_API_KEY; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing Actions secret $key"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -41,12 +55,20 @@ jobs:
 
       - name: Commit updated embeddings (if changed)
         run: |
-          if git diff --quiet; then
+          node <<'NODE'
+          const {chunks} = require('./data/rag/index.json');
+          if (!Array.isArray(chunks) || !chunks.length || !chunks.every(c =>
+            Array.isArray(c.embedding) && c.embedding.length &&
+            c.embedding.every(Number.isFinite) &&
+            new URL(c.url).origin === 'https://shadowspark-tech.com'
+          )) throw new Error('Invalid or out-of-scope RAG index');
+          NODE
+          git add -- data/rag/index.json
+          if git diff --cached --quiet -- data/rag/index.json; then
             echo "No changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/rag/index.json
           git commit -m "chore(rag): nightly sync"
           git push
