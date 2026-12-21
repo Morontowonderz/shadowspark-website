@@ -16,10 +16,10 @@ jobs:
       - name: Check crawler credentials
         env:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         run: |
           missing=0
-          for key in FIRECRAWL_API_KEY GEMINI_API_KEY; do
+          for key in FIRECRAWL_API_KEY OPENCODE_API_KEY; do
             if [[ -z "${!key}" ]]; then
               echo "::error::Missing Actions secret $key"
               missing=1
@@ -48,7 +48,7 @@ jobs:
           RAG_SYNC_SKIP_QUEUE: "true"
           CI: "true"
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           RAG_CRAWL_ROOT_URL: https://shadowspark-tech.com
           RAG_CRAWL_LIMIT: "25"
         run: pnpm rag:sync

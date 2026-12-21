@@ -1,3 +1,4 @@
+import { openCodeEmbeddings } from "./opencode";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { embed } from "ai";
 
@@ -45,13 +46,16 @@ export async function retrieveRagContext(args: {
 
   if (!index || index.chunks.length === 0) return null;
 
-  const google = createGoogleGenerativeAI({ apiKey: requireEnv("GEMINI_API_KEY") });
-  const model = google.textEmbeddingModel(index.embeddingModel || "gemini-embedding-001");
-
-  const { embedding } = await embed({
-    model,
-    value: args.query,
-  });
+  const { embedding } = process.env.OPENCODE_API_KEY?.trim()
+    ? { embedding: (await openCodeEmbeddings([args.query], index.embeddingModel || "gemini-embedding-001"))[0]! }
+    : await (async () => {
+        const google = createGoogleGenerativeAI({ apiKey: requireEnv("GEMINI_API_KEY") });
+        const model = google.textEmbeddingModel(index.embeddingModel || "gemini-embedding-001");
+        return await embed({
+          model,
+          value: args.query,
+        });
+      })();
 
   const scored = index.chunks
     .map((chunk) => ({ chunk, score: cosineSimilarity(embedding, chunk.embedding) }))
