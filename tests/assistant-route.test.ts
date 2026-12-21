@@ -23,7 +23,7 @@ function assistantRequest(): Request {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      messages: [{ role: 'user', content: 'What does ShadowSpark do?' }],
+      messages: [{ role: 'user', content: 'Explain our current technology stack?' }],
     }),
   });
 }

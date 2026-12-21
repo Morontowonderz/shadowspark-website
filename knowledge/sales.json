@@ -1,0 +1,302 @@
+[
+  {
+    "question": "What does ShadowSpark do?",
+    "alternate": "Who is ShadowSpark?",
+    "answer": "ShadowSpark Technologies is a Nigerian software company. We build our own products and help businesses automate work such as WhatsApp enquiries, document review and loan intake.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Where is ShadowSpark based?",
+    "alternate": "Are you a Nigerian company?",
+    "answer": "ShadowSpark was founded in Nigeria and builds products for African businesses.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Who founded ShadowSpark?",
+    "alternate": "Who is the founder?",
+    "answer": "Stephen Okoronkwo founded ShadowSpark Technologies. His work includes AI automation and backend systems.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "What industries do you work in?",
+    "alternate": "Which sectors do you cover?",
+    "answer": "Our portfolio includes property, business automation, logistics and fintech. Which process would you like to improve?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Do you build custom AI systems?",
+    "alternate": "Can you develop AI for my business?",
+    "answer": "Yes. We work with businesses on applied AI. Which task takes the most staff time today?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "What is Lodgist?",
+    "alternate": "What does Lodgist do?",
+    "answer": "Lodgist helps people discover, list and manage property in Nigerian cities. Visit https://lodgist.online for current listings.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "What is ChatForge?",
+    "alternate": "Can I buy ChatForge today?",
+    "answer": "ChatForge is a WhatsApp sales assistant in development for Nigerian businesses. General availability is unconfirmed.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can ChatForge speak Pidgin?",
+    "alternate": "What languages does ChatForge support?",
+    "answer": "ChatForge is being developed for English and Nigerian Pidgin. Ask for a demonstration before planning a rollout.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Is ShadowSpark Delivery live?",
+    "alternate": "Can I use your delivery app?",
+    "answer": "ShadowSpark Delivery is a prototype covering food, parcels, marketplace and fleet workflows.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "What is Compliance Review?",
+    "alternate": "Is your compliance tool available?",
+    "answer": "Compliance Review is a pilot that prepares read-only exception briefs for a human reviewer.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can you automate WhatsApp?",
+    "alternate": "Do you build WhatsApp bots?",
+    "answer": "We design assistants for routine enquiries and lead qualification. What questions do customers ask most often?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you automate follow ups?",
+    "alternate": "Can you follow up with leads?",
+    "answer": "Follow-up automation can be scoped around a customer enquiry. When should a member of staff step in?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you help qualify leads?",
+    "alternate": "How do I screen enquiries?",
+    "answer": "Start by identifying the information your team needs before a call. What makes an enquiry worth pursuing?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can I keep a human involved?",
+    "alternate": "Can a person take over a chat?",
+    "answer": "We can scope a handover to staff. Which requests should always go directly to a person?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can I connect my website to WhatsApp?",
+    "alternate": "Can website leads reach my sales team?",
+    "answer": "We can review the path from website enquiry to sales conversation. Where do leads currently get lost?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "How much is a WhatsApp bot for my shop in Owerri?",
+    "alternate": "What does WhatsApp automation cost?",
+    "answer": "A written quote is needed. How many enquiries reach your shop each day, and should the assistant answer questions, collect orders or both?",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "How much does it cost?",
+    "alternate": "What are your prices?",
+    "answer": "Pricing depends on the agreed scope. Tell us which workflow you want to start with for a written quote.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Is WhatsApp automation monthly or one time?",
+    "alternate": "Is there a recurring fee?",
+    "answer": "The billing schedule needs a written quote. Ask for setup, recurring management and usage charges to be listed separately.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Who pays for AI usage?",
+    "alternate": "Are API fees included?",
+    "answer": "API costs need to be agreed in writing. Ask who owns the provider account and whether the quote includes a usage allowance.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "What does management include?",
+    "alternate": "What am I paying for monthly?",
+    "answer": "Ask the team to specify monitoring, updates, support hours and any limits in the quote. No universal monthly package is confirmed.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Can we start small?",
+    "alternate": "What is a starter pilot?",
+    "answer": "The starter example focuses on one workflow with onboarding and operator checkpoints. Which workflow would you test first?",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Is the price fixed?",
+    "alternate": "Is the example price binding?",
+    "answer": "Pilot configurations are examples. The written quote sets the final scope and price.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Can I get a quote?",
+    "alternate": "How do I request pricing?",
+    "answer": "Describe your current workflow, approximate volume and desired outcome. Request a written quote through the contact page.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Can you guarantee a launch date?",
+    "alternate": "How long will implementation take?",
+    "answer": "A delivery date depends on scope and access. Ask for milestones and acceptance criteria before committing.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Can we include training?",
+    "alternate": "Do you onboard staff?",
+    "answer": "The starter example includes onboarding. Confirm staff numbers and training requirements in the quote.",
+    "source": "https://shadowspark-tech.com/pricing"
+  },
+  {
+    "question": "Do you work with lenders?",
+    "alternate": "Do you help microfinance banks?",
+    "answer": "We scope fintech pilots for lenders and microfinance banks. Which stage of the lending process needs attention?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can you automate loan applications?",
+    "alternate": "Can you help with loan intake?",
+    "answer": "Loan intake is a pilot use case. Describe the application steps using fictional examples.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Do you handle identity checks?",
+    "alternate": "Can you help with identity verification?",
+    "answer": "Identity checks can be scoped in a lending pilot. Please keep personal identifiers out of this chat.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can you help with repayment workflows?",
+    "alternate": "Do you support payment recovery?",
+    "answer": "Payment recovery is a pilot area. Which follow-up decisions require staff approval?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can AI approve loans?",
+    "alternate": "Does your system make lending decisions?",
+    "answer": "Our published pilot description does not establish authority to approve loans. Confirm decision rights with the lender.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can you test with sample data?",
+    "alternate": "Do I need live data for a demo?",
+    "answer": "We use sample-data modes before connecting real accounts. A fictional enquiry is enough to discuss the workflow.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Do you test your software?",
+    "alternate": "How do you validate a workflow?",
+    "answer": "Our process includes builds, automated tests and verification. Agree on representative cases before rollout.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "What is a prototype?",
+    "alternate": "Is a prototype production ready?",
+    "answer": "A prototype demonstrates a concept. Ask which functions have been verified for live use.",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can humans review AI actions?",
+    "alternate": "Can my staff check the output?",
+    "answer": "We design applied AI systems so a person can check the result. Which actions should require approval?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "Can you build backend systems?",
+    "alternate": "Do you work on backend platforms?",
+    "answer": "Backend platforms are part of our engineering work. What systems need to exchange data?",
+    "source": "https://shadowspark-tech.com/about"
+  },
+  {
+    "question": "How do I contact ShadowSpark?",
+    "alternate": "How can I reach your team?",
+    "answer": "Use the contact page to describe your business and the workflow you need help with.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Can I book a demo?",
+    "alternate": "How do I see an example?",
+    "answer": "Request a walkthrough through the contact page. Include the task you want demonstrated.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Is my booking confirmed?",
+    "alternate": "Did you reserve my appointment?",
+    "answer": "I cannot verify a booking here. Please check for explicit confirmation from the team.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Are you available today?",
+    "alternate": "What are your opening hours?",
+    "answer": "I cannot verify live availability. Send your preferred time and time zone through the contact page.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Can I speak to someone?",
+    "alternate": "How can I talk to a human?",
+    "answer": "Use the contact page to request a conversation with the team.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "What is your refund policy?",
+    "alternate": "Can I get a refund?",
+    "answer": "I cannot verify refund eligibility here. Please ask the team to review your written agreement before relying on any refund terms.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "What happens if I miss a payment?",
+    "alternate": "Will my service be suspended?",
+    "answer": "I cannot confirm a grace period or suspension rule. Check your agreement or contact the team.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "What is your cancellation policy?",
+    "alternate": "Can I cancel my subscription?",
+    "answer": "Cancellation terms depend on your agreement. Ask the team to confirm notice periods and any outstanding charges.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Has my payment arrived?",
+    "alternate": "Is my transfer confirmed?",
+    "answer": "I cannot see payment records. Wait for confirmation from the team before treating a transfer as settled.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Where do I send payment?",
+    "alternate": "What is your account number?",
+    "answer": "Request verified payment instructions directly from the team. Never send a PIN or one-time code here.",
+    "source": "https://shadowspark-tech.com/contact"
+  },
+  {
+    "question": "Can you help me sell secondhand furniture on WhatsApp?",
+    "alternate": "Can you help my secondhand shop?",
+    "answer": "We can discuss a seller enquiry workflow. Do you need to collect item photos and asking prices, qualify buyers, or arrange pickup?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you help my fashion business?",
+    "alternate": "Can you automate clothing enquiries?",
+    "answer": "A useful starting point is to collect style, size and deadline before staff confirm availability. Is your work made to order?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you help a real estate agent?",
+    "alternate": "Can you qualify property leads?",
+    "answer": "We can discuss collecting budget, area and viewing preferences. Who verifies availability before a viewing?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you automate restaurant orders?",
+    "alternate": "Can a bot help my restaurant?",
+    "answer": "We can explore order collection with staff confirmation. How often does your menu change?",
+    "source": "https://shadowspark-tech.com/solutions"
+  },
+  {
+    "question": "Can you guarantee more sales?",
+    "alternate": "Will this double my revenue?",
+    "answer": "Sales outcomes cannot be guaranteed. Compare enquiry response time and conversion before and after a small pilot.",
+    "source": "https://shadowspark-tech.com/solutions"
+  }
+]
