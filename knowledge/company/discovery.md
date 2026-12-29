@@ -14,7 +14,7 @@ We can discuss collecting budget, area and viewing preferences. Who verifies ava
 
 ## Can you automate restaurant orders?
 
-We can explore order collection with staff confirmation. How often does your menu change?
+A WhatsApp pilot could collect menu items, quantities and pickup times. Orders stay pending until kitchen staff accept them. How often does your menu change?
 
 ## Can you guarantee more sales?
 

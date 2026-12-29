@@ -48,6 +48,7 @@ describe('POST /api/assistant model', () => {
     const res = await POST(assistantRequest());
 
     expect(res.status).toBe(200);
+    expect(streamTextMock.mock.calls[0][0].system).not.toMatch(/\$10|fully refunded|checkout-link/i);
     expect(googleModelMock).toHaveBeenCalledWith('gemini-flash-latest');
     expect(googleModelMock).not.toHaveBeenCalledWith('gemini-2.5-flash');
     expect(streamTextMock).toHaveBeenCalledWith(

@@ -34,7 +34,7 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
   const [contactName, setContactName] = useState("");
   const [phoneOrWhatsapp, setPhoneOrWhatsapp] = useState("");
   const [email, setEmail] = useState("");
-  const [monthlyLeadsEstimate, setMonthlyLeadsEstimate] = useState("100–500 / mo");
+  const [monthlyLeadsEstimate, setMonthlyLeadsEstimate] = useState("");
   const [notes, setNotes] = useState(defaultNotes);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
       contactName: contactName.trim(),
       phoneOrWhatsapp: phoneOrWhatsapp.trim(),
       email: email.trim() || undefined,
-      monthlyLeadsEstimate,
+      monthlyLeadsEstimate: monthlyLeadsEstimate || undefined,
       notes: notes.trim() || undefined,
     };
 
@@ -119,7 +119,7 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
               ShadowSpark Technologies • {niche.toUpperCase()}
             </p>
             <h3 id="ss-audit-modal-title" className="mt-1 text-lg font-bold text-white">
-              Book 15-Minute Revenue Audit
+              Request a 15-minute revenue audit
             </h3>
           </div>
           <button
@@ -219,6 +219,7 @@ export const AuditBookingModal: React.FC<AuditBookingModalProps> = ({
                   onChange={(e) => setMonthlyLeadsEstimate(e.target.value)}
                   className="w-full rounded-lg border border-slate-400/20 bg-[#0f172a] px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
                 >
+                  <option value="">Not specified</option>
                   <option value="Under 100 / mo">Under 100 / mo</option>
                   <option value="100–500 / mo">100–500 / mo</option>
                   <option value="500–2,000 / mo">500–2,000 / mo</option>

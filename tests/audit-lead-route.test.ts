@@ -10,7 +10,7 @@ const { rateLimitMock, leadFindUnique, leadCreate, leadUpdate } = vi.hoisted(() 
 
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: rateLimitMock }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { lead: { findUnique: leadFindUnique, create: leadCreate, update: leadUpdate } },
+  prisma: { systemEvent: { create: vi.fn(), updateMany: vi.fn() }, lead: { findUnique: leadFindUnique, create: leadCreate, update: leadUpdate } },
 }));
 
 import { POST } from "@/app/api/audit-lead/route";
@@ -171,4 +171,20 @@ describe("POST /api/audit-lead", () => {
     expect(res.status).toBe(200);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+});
+
+it("reports only local storage when forwarding fails", async () => {
+  rateLimitMock.mockResolvedValue({ success: true, headers: {} });
+  leadFindUnique.mockResolvedValue(null);
+  leadCreate.mockResolvedValue({ id: "fixture" });
+  vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_URL", "https://inbox.test/api/leads");
+  vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_SECRET", "x".repeat(32));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+  try {
+    const result = await POST(auditRequest(JSON.stringify(validLead)));
+    expect(await result.json()).toMatchObject({ mode: "saved", message: "Thanks. Your audit request has been saved." });
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });

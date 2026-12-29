@@ -16,7 +16,7 @@ it("abstains for unknown terms", async () => {
   expect(await retrieveRagContext({ query: "lunar geology" })).toBeNull();
 });
 
-it("serves a sourced excerpt without a model key", async () => {
+it("routes pricing to a written quote without a model key", async () => {
   const { vi } = await import("vitest");
   vi.stubEnv("GEMINI_API_KEY", "");
   try {
@@ -25,7 +25,8 @@ it("serves a sourced excerpt without a model key", async () => {
       method: "POST", body: JSON.stringify({messages:[{role:"user",content:"pricing"}]}),
     }));
     const body = await response.text();
-    expect(body).toContain("https://shadowspark-tech.com/pricing");
+    expect(body).toContain("written quote");
+    expect(body).toContain("https://shadowspark-tech.com/contact");
     expect(body).not.toContain("Open LodgistLive");
   } finally {
     vi.unstubAllEnvs();

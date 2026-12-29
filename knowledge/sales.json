@@ -290,7 +290,7 @@
   {
     "question": "Can you automate restaurant orders?",
     "alternate": "Can a bot help my restaurant?",
-    "answer": "We can explore order collection with staff confirmation. How often does your menu change?",
+    "answer": "A WhatsApp pilot could collect menu items, quantities and pickup times. Orders stay pending until kitchen staff accept them. How often does your menu change?",
     "source": "https://shadowspark-tech.com/solutions"
   },
   {

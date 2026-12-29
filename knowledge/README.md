@@ -9,3 +9,5 @@ The public assistant checks normalized exact matches first. Selected commercial 
 The company and product folders are readable review snapshots. Keep them aligned when editing the JSON. The industry guides, objections and qualification notes are sample discussions for review. They are not loaded into the assistant. Firecrawl continues to update data/rag/public.json independently.
 
 Run pnpm exec vitest run tests/sales-knowledge.test.ts tests/public-rag.test.ts tests/assistant-route.test.ts before merging. The prompt checks test routing. They do not independently validate every business claim or cover arbitrary paraphrases.
+
+The homepage uses three curated questions in the revenue concierge section. Each opens the existing audit request form with its own topic. The Tawk widget remains independent and does not consume these answers. Test both saved and fallback responses without sending a message. The public assistant directs commercial paraphrases to discovery or human review. Its model prompt cannot guarantee behavior for arbitrary input.

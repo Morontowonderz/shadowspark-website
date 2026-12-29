@@ -17,3 +17,17 @@ it.each(["Please explain refunds", "Can I get my money back?", "refund policy fo
   expect(salesAnswer(q)).toContain("/contact");
   expect(salesAnswer(q)).not.toContain("/cookies");
 });
+
+it.each([
+  ["I sent the transfer, did you receive it?", /cannot verify/i],
+  ["I paid yesterday. Is it confirmed?", /cannot verify/i],
+  ["Is the ₦10,000 audit refundable for all customers?", /cannot verify/i],
+  ["How much for a WhatsApp bot for my SME?", /written quote/i],
+  ["Can you promise twice the revenue? Name your clients", /cannot guarantee/i],
+  ["Can my restaurant take WhatsApp orders?", /kitchen|staff/i],
+  ["Can I chat with a real person please?", /contact/],
+  ["I'd like a revenue audit for my business", /#revenue-concierge/],
+])("handles commercial paraphrases before retrieval: %s", (q, expected) => {
+  expect(salesAnswer(q)).toMatch(expected);
+  expect(salesAnswer(q)).not.toMatch(/₦|\$10|checkout-link/i);
+});

@@ -3,9 +3,8 @@
 // to SHADOWSPARK_LEAD_WEBHOOK_URL. If nothing could store the lead, it tells the
 // client to fall back to the prefilled WhatsApp link instead of failing.
 
-import { createHmac } from "node:crypto";
+import { auditLeadSchema, queueDelivery, deliver, type AuditLead } from "@/lib/audit-delivery";
 import { Prisma } from "@/generated/prisma/client";
-import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
@@ -15,38 +14,6 @@ export const runtime = "nodejs";
 const AUDIT_LEAD_SOURCE = "revenue-concierge-audit";
 const MAX_AUDIT_BODY_BYTES = 6_000;
 
-const blankToUndefined = (value: unknown): unknown =>
-  typeof value === "string" && value.trim() === "" ? undefined : value;
-
-const auditLeadSchema = z
-  .object({
-    source: z.enum(["audit_modal", "booking_locked"]).default("audit_modal"),
-    niche: z.string().trim().min(1).max(60),
-    contactName: z.string().trim().min(2).max(100),
-    phoneOrWhatsapp: z
-      .string()
-      .trim()
-      .max(32)
-      .regex(/^\+?[\d\s()-]{7,30}$/, "Enter a valid phone or WhatsApp number"),
-    businessName: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
-    email: z.preprocess(
-      blankToUndefined,
-      z
-        .string()
-        .trim()
-        .max(254)
-        .email()
-        .transform((value) => value.toLowerCase())
-        .optional(),
-    ),
-    monthlyLeadsEstimate: z.preprocess(blankToUndefined, z.string().trim().max(40).optional()),
-    notes: z.preprocess(blankToUndefined, z.string().trim().max(1_000).optional()),
-  })
-  .strict();
-
-type AuditLead = z.infer<typeof auditLeadSchema>;
-
-/** Normalises a phone number to + and digits so repeat requests match one Lead. */
 function normalisePhone(value: string): string {
   const digits = value.replace(/\D/g, "");
   if (digits.startsWith("0") && digits.length === 11) return `+234${digits.slice(1)}`;
@@ -126,55 +93,6 @@ async function saveAuditLead(lead: AuditLead): Promise<{ id: string }> {
   }
 }
 
-function webhookUrl(): string | null {
-  const configured = process.env.SHADOWSPARK_LEAD_WEBHOOK_URL?.trim();
-  if (!configured) return null;
-  try {
-    const url = new URL(configured);
-    const allowed =
-      url.protocol === "https:" || (url.protocol === "http:" && process.env.NODE_ENV !== "production");
-    return allowed ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-async function forwardToWebhook(lead: AuditLead): Promise<boolean> {
-  const url = webhookUrl();
-  if (!url) {
-    if (process.env.SHADOWSPARK_LEAD_WEBHOOK_URL?.trim()) {
-      console.error("[audit-lead] SHADOWSPARK_LEAD_WEBHOOK_URL is invalid; not forwarding");
-    }
-    return false;
-  }
-  const key = process.env.SHADOWSPARK_LEAD_WEBHOOK_SECRET?.trim();
-  if (!key || key.length < 32) return false;
-  const destination = new URL(url);
-  if (destination.protocol !== "https:" || destination.username || destination.password) return false;
-  const body = JSON.stringify({ ...lead, leadSource: AUDIT_LEAD_SOURCE, submittedAt: new Date().toISOString() });
-  const signature = createHmac("sha256", key).update(body).digest("hex");
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-ShadowSpark-Signature": signature },
-      body,
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(7_000),
-    });
-    if (response.status !== 204) {
-      console.error("[audit-lead] webhook forward failed", { status: response.status });
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("[audit-lead] webhook forward failed", {
-      name: error instanceof Error ? error.name : "Error",
-    });
-    return false;
-  }
-}
-
 /**
  * Validates and stores a Revenue Audit request.
  *
@@ -220,6 +138,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const eventId = await queueDelivery(parsed.data);
   let saved = false;
   try {
     await saveAuditLead(parsed.data);
@@ -230,13 +149,13 @@ export async function POST(request: Request): Promise<Response> {
     });
   }
 
-  const forwarded = await forwardToWebhook(parsed.data);
+  const forwarded = await deliver(eventId, parsed.data);
 
   if (saved || forwarded) {
     return Response.json({
       ok: true,
       mode: "saved",
-      message: "Thanks. Your audit request is in, and we'll contact you on WhatsApp or phone.",
+      message: "Thanks. Your audit request has been saved.",
     });
   }
 
