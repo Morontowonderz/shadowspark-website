@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { LedgerService, type PrismaTransaction } from "@/lib/ledger";
+import { getEnabledPaystackKey } from "@/lib/payments/paystack";
 
 export const runtime = "nodejs";
 
@@ -60,10 +61,14 @@ function extractLeadId(payload: PaystackWebhookPayload): string | null {
 }
 
 export async function POST(req: Request) {
+  const secret = getEnabledPaystackKey();
+  if (!secret) {
+    return NextResponse.json({ error: "Payment webhook is unavailable." }, { status: 503 });
+  }
+
   try {
     const payload = await req.text();
     const signature = req.headers.get("x-paystack-signature");
-    const secret = process.env.PAYSTACK_SECRET_KEY || "";
 
     if (!verifyPaystackSignature(payload, signature, secret)) {
       await prisma.systemEvent.create({

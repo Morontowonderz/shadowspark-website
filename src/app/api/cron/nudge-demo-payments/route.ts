@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { enqueuePaymentNudge } from "@/lib/whatsapp/nudge-queue";
+import { getEnabledPaystackKey } from "@/lib/payments/paystack";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,11 @@ export async function GET(req: Request) {
   if (!secret || authHeader !== expected) {
     console.log("[NudgeCron] Auth failure");
     return new NextResponse("Unauthorized", { status: 401 });
+  }
+
+  const secretKey = getEnabledPaystackKey();
+  if (!secretKey || process.env.WHATSAPP_ENABLED !== "true") {
+    return NextResponse.json({ error: "Payment nudges are unavailable." }, { status: 503 });
   }
 
   const results: {
@@ -101,101 +107,70 @@ export async function GET(req: Request) {
           lead.email ??
           `${lead.phoneNumber?.replace(/[^0-9]/g, "") ?? "unknown"}@shadowspark-demo.com`;
 
-        // 3. Call Paystack initialize
-        const secretKey = process.env.PAYSTACK_SECRET_KEY;
-        const isMockMode =
-          !secretKey || secretKey.startsWith("mock") || secretKey === "";
-
-        let authorizationUrl: string;
-        let accessCode: string;
-        let reference: string;
-
-        if (isMockMode) {
-          // Mock mode
-          reference = `demo_${lead.id}_${Date.now()}`;
-          accessCode = `mock_${lead.id}`;
-          authorizationUrl = `${
-            process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-          }/checkout/success?reference=${reference}`;
-
-          await prisma.payment.create({
-            data: {
-              amount: amountKobo,
-              status: "pending",
-              reference,
-              leadId: lead.id,
+        // Real Paystack mode
+        const paystackResponse = await fetch(
+          "https://api.paystack.co/transaction/initialize",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${secretKey}`,
+              "Content-Type": "application/json",
             },
-          });
-
-          await prisma.lead.update({
-            where: { id: lead.id },
-            data: { paymentRef: reference },
-          });
-        } else {
-          // Real Paystack mode
-          const paystackResponse = await fetch(
-            "https://api.paystack.co/transaction/initialize",
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${secretKey}`,
-                "Content-Type": "application/json",
+            body: JSON.stringify({
+              email,
+              amount: amountKobo,
+              currency: "NGN",
+              metadata: {
+                leadId: lead.id,
+                demoSlug: demo.slug,
+                tier,
+                custom_fields: [
+                  {
+                    display_name: "Lead ID",
+                    variable_name: "leadId",
+                    value: lead.id,
+                  },
+                  {
+                    display_name: "Demo Slug",
+                    variable_name: "demoSlug",
+                    value: demo.slug,
+                  },
+                ],
               },
-              body: JSON.stringify({
-                email,
-                amount: amountKobo,
-                currency: "NGN",
-                metadata: {
-                  leadId: lead.id,
-                  demoSlug: demo.slug,
-                  tier,
-                  custom_fields: [
-                    {
-                      display_name: "Lead ID",
-                      variable_name: "leadId",
-                      value: lead.id,
-                    },
-                    {
-                      display_name: "Demo Slug",
-                      variable_name: "demoSlug",
-                      value: demo.slug,
-                    },
-                  ],
-                },
-                channels: ["card", "bank_transfer", "ussd", "mobile_money"],
-                callback_url: `${
-                  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-                }/checkout/success`,
-              }),
-            }
-          );
-
-          const data = await paystackResponse.json();
-
-          if (!data.status) {
-            throw new Error(data.message ?? "Paystack initialization failed");
+              channels: ["card", "bank_transfer", "ussd", "mobile_money"],
+              callback_url: `${
+                process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+              }/checkout/success`,
+            }),
           }
+        );
 
-          reference = data.data.reference;
-          accessCode = data.data.access_code;
-          authorizationUrl = data.data.authorization_url;
+        const data = await paystackResponse.json();
 
-          // Save reference on lead
-          await prisma.lead.update({
-            where: { id: lead.id },
-            data: { paymentRef: reference },
-          });
-
-          // Create pending Payment record
-          await prisma.payment.create({
-            data: {
-              amount: amountKobo,
-              status: "pending",
-              reference,
-              leadId: lead.id,
-            },
-          });
+        if (!data.status) {
+          throw new Error(data.message ?? "Paystack initialization failed");
         }
+
+        const reference = data.data.reference;
+        const accessCode = data.data.access_code;
+        const authorizationUrl = data.data.authorization_url;
+
+        // Save reference on lead
+        await prisma.lead.update({
+          where: { id: lead.id },
+          data: { paymentRef: reference },
+        });
+
+        // Create pending Payment record
+        await prisma.payment.create({
+          data: {
+            amount: amountKobo,
+            status: "pending",
+            reference,
+            leadId: lead.id,
+          },
+        });
+
 
         // 4. Enqueue WhatsApp nudge
         const phoneNumber = lead.phoneNumber;

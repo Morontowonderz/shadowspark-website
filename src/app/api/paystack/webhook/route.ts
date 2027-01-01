@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { approvePayment } from "@/lib/payment-approval";
+import { getEnabledPaystackKey } from "@/lib/payments/paystack";
 
 type PaystackCustomField = {
   variable_name?: string;
@@ -8,12 +9,16 @@ type PaystackCustomField = {
 };
 
 export async function POST(req: Request) {
+  const secret = getEnabledPaystackKey();
+  if (!secret) {
+    return NextResponse.json({ error: "Payment webhook is unavailable." }, { status: 503 });
+  }
+
   const body = await req.text();
   const signature = req.headers.get("x-paystack-signature");
 
   if (!signature) return new Response("No signature", { status: 400 });
 
-  const secret = process.env.PAYSTACK_SECRET_KEY || process.env.PAYSTACK_WEBHOOK_SECRET || "";
   const hash = crypto.createHmac("sha512", secret).update(body).digest("hex");
 
   if (hash !== signature) {

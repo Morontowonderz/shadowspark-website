@@ -2,8 +2,17 @@ import crypto from "crypto";
 
 const BASE = "https://api.paystack.co";
 
+export function getEnabledPaystackKey(): string | null {
+  const key = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  if (process.env.PAYMENTS_ENABLED !== "true" || !/^sk_(test|live)_[a-zA-Z0-9]+$/.test(key)) return null;
+  if (process.env.NODE_ENV === "production" && !key.startsWith("sk_live_")) return null;
+  return key;
+}
+
 function authHeader() {
-  return { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` };
+  const key = getEnabledPaystackKey();
+  if (!key) throw new Error("Payments are unavailable.");
+  return { Authorization: `Bearer ${key}` };
 }
 
 export async function getPaystackBalance(): Promise<number> {
@@ -24,9 +33,7 @@ export async function initiateTransfer(
   recipientCode: string,
   reason: string
 ): Promise<{ transferCode: string; reference: string }> {
-  if (process.env.PAYMENTS_ENABLED !== "true") {
-    throw new Error("Payments are disabled. Set PAYMENTS_ENABLED=true to enable disbursements.");
-  }
+  if (!getEnabledPaystackKey()) throw new Error("Payments are unavailable.");
 
   if (!Number.isInteger(amountKobo) || amountKobo <= 0) {
     throw new Error(`Amount must be a positive integer (kobo). Got: ${amountKobo}`);

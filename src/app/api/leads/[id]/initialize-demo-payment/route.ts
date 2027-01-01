@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEMO_FEE_USD } from "@/config/pricing";
+import { getEnabledPaystackKey } from "@/lib/payments/paystack";
+import { auth } from "@/auth";
+import { hasAdminIdentity } from "@/lib/auth/authorization";
 
 /**
  * POST /api/leads/[id]/initialize-demo-payment
@@ -18,6 +21,16 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const secretKey = getEnabledPaystackKey();
+  if (!secretKey) {
+    return NextResponse.json({ error: "Online payments are unavailable." }, { status: 503 });
+  }
+
+  const session = await auth();
+  if (!hasAdminIdentity(session?.user)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
 
@@ -85,40 +98,6 @@ export async function POST(
 
     // 3. Build email fallback if lead has no email
     const email = lead.email ?? `${lead.phoneNumber?.replace(/[^0-9]/g, "") ?? "unknown"}@shadowspark-demo.com`;
-
-    // 4. Call Paystack API
-    const secretKey = process.env.PAYSTACK_SECRET_KEY;
-    const isMockMode = !secretKey || secretKey.startsWith("mock") || secretKey === "";
-
-    if (isMockMode) {
-      // Mock mode — create a pending payment and return a fake URL
-      const mockReference = `demo_${id}_${Date.now()}`;
-
-      await prisma.payment.create({
-        data: {
-          amount: amountKobo,
-          status: "pending",
-          reference: mockReference,
-          leadId: id,
-        },
-      });
-
-      await prisma.lead.update({
-        where: { id },
-        data: { paymentRef: mockReference },
-      });
-
-      const mockUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/checkout/success?reference=${mockReference}`;
-
-      return NextResponse.json({
-        authorization_url: mockUrl,
-        access_code: `mock_${id}`,
-        reference: mockReference,
-        amount_kobo: amountKobo,
-        tier,
-        is_mock: true,
-      });
-    }
 
     // Real Paystack mode
     const paystackResponse = await fetch(
