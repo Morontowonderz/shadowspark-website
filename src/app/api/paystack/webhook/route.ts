@@ -9,8 +9,8 @@ type PaystackCustomField = {
 };
 
 export async function POST(req: Request) {
-  const secret = getEnabledPaystackKey();
-  if (!secret) {
+  const secretKey = getEnabledPaystackKey();
+  if (!secretKey) {
     return NextResponse.json({ error: "Payment webhook is unavailable." }, { status: 503 });
   }
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
   if (!signature) return new Response("No signature", { status: 400 });
 
-  const hash = crypto.createHmac("sha512", secret).update(body).digest("hex");
+  const hash = crypto.createHmac("sha512", secretKey).update(body).digest("hex");
 
   if (hash !== signature) {
     return new Response("Invalid signature", { status: 400 });

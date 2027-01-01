@@ -61,8 +61,8 @@ function extractLeadId(payload: PaystackWebhookPayload): string | null {
 }
 
 export async function POST(req: Request) {
-  const secret = getEnabledPaystackKey();
-  if (!secret) {
+  const secretKey = getEnabledPaystackKey();
+  if (!secretKey) {
     return NextResponse.json({ error: "Payment webhook is unavailable." }, { status: 503 });
   }
 
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     const payload = await req.text();
     const signature = req.headers.get("x-paystack-signature");
 
-    if (!verifyPaystackSignature(payload, signature, secret)) {
+    if (!verifyPaystackSignature(payload, signature, secretKey)) {
       await prisma.systemEvent.create({
         data: {
           type: "SUSPICIOUS_INGRESS",
