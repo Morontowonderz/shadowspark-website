@@ -8,17 +8,24 @@ import { assignReferralCode } from "@/lib/referral";
 import { authorizeCredentials } from "@/lib/auth/credentials";
 import { isAppRole } from "@/lib/auth/authorization";
 
+const githubId = process.env.GITHUB_CLIENT_ID;
+const githubSecret = process.env.GITHUB_CLIENT_SECRET;
+const googleId = process.env.GOOGLE_CLIENT_ID;
+const googleSecret = process.env.GOOGLE_CLIENT_SECRET;
+
 export const { auth, signIn, signOut, handlers } = NextAuth({
   ...authConfig,
   providers: [
-    GitHub({
-      clientId: process.env.GITHUB_CLIENT_ID ?? "",
-      clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
-    }),
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    }),
+    ...(process.env.OAUTH_ENABLED === "true" &&
+      githubId?.trim() &&
+      githubSecret?.trim()
+      ? [GitHub({ clientId: githubId, clientSecret: githubSecret })]
+      : []),
+    ...(process.env.OAUTH_ENABLED === "true" &&
+      googleId?.trim() &&
+      googleSecret?.trim()
+      ? [Google({ clientId: googleId, clientSecret: googleSecret })]
+      : []),
     Credentials({
       name: "Credentials",
       credentials: {

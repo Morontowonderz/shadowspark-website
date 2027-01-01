@@ -48,3 +48,9 @@ describe("revenue concierge content honesty", () => {
     expect(home).toContain("<ConciergeSection />");
   });
 });
+
+it("offers restaurant discovery from the home page without requiring external chat", () => {
+  const html = renderToStaticMarkup(createElement(ConciergeSection));
+  expect(html.includes("Can you automate restaurant orders?")).toBe(true);
+  expect(html.includes("Request an audit")).toBe(true);
+});

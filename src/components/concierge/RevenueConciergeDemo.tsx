@@ -1303,7 +1303,7 @@ export const RevenueConciergeDemo: React.FC<RevenueConciergeDemoProps> = ({
               onClick={handleAuditClick}
               className="flex-1 rounded-[10px] bg-emerald-500 px-4 py-[11px] text-center text-[0.86rem] font-bold text-emerald-950 no-underline transition-opacity hover:opacity-95"
             >
-              Book a 15-min revenue audit
+              Request a 15-min revenue audit
             </a>
             <a
               href={waHref}

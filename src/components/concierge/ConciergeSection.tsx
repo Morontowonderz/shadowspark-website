@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import sales from "../../../knowledge/sales.json";
 
 import { Badge } from "@/components/ui/badge";
 import { SHADOWSPARK_WHATSAPP_NUMBER } from "@/lib/contact-channels";
@@ -17,6 +17,13 @@ const NICHE_LABELS: Record<NicheKey, string> = {
   realestate: "Real Estate & Short-Lets",
   automotive: "Auto Repair & Diagnostics",
 };
+
+const topics = new Map([
+  ["Can you automate WhatsApp?", "WhatsApp enquiries"],
+  ["Can you automate restaurant orders?", "Restaurant orders"],
+  ["Can I keep a human involved?", "Staff handoff"],
+]);
+const discovery = sales.filter(entry => topics.has(entry.question));
 
 export interface ConciergeSectionProps {
   initialNiche?: NicheKey;
@@ -40,6 +47,7 @@ export function ConciergeSection({
 }: ConciergeSectionProps) {
   const [activeNiche, setActiveNiche] = useState<NicheKey>(initialNiche);
   const [modalOpen, setModalOpen] = useState(false);
+  const [topic, setTopic] = useState<string>();
   const [auditNotes, setAuditNotes] = useState("");
   const nicheLabel = NICHE_LABELS[activeNiche];
 
@@ -90,22 +98,35 @@ export function ConciergeSection({
         onAnalyticsEvent={onAnalyticsEvent}
         onNicheChange={setActiveNiche}
         onOpenAuditModal={({ niche, notes }) => {
+          setTopic(undefined);
           setActiveNiche(niche);
           setAuditNotes(notes ?? `Interested in a WhatsApp concierge for ${NICHE_LABELS[niche]}`);
           setModalOpen(true);
         }}
       />
 
-      <p className="mx-auto mt-6 flex max-w-3xl items-center justify-center gap-2 text-center text-xs text-slate-500">
-        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        Want this for your business? Book the audit above and we&apos;ll map your prices, rules and booking flow.
-      </p>
+      <div className="mx-auto mt-6 max-w-3xl divide-y divide-slate-700">
+        {discovery.map(({ question, answer }) => (
+          <details key={question} className="py-3">
+            <summary className="cursor-pointer font-medium">{question}</summary>
+            <p className="my-3 text-sm text-slate-300">{answer}</p>
+            <button type="button" className="text-sm text-emerald-300 underline" onClick={() => {
+              setTopic(topics.get(question));
+              setAuditNotes(question);
+              setModalOpen(true);
+            }}>Request an audit</button>
+          </details>
+        ))}
+        <p className="pt-3 text-sm text-slate-300">
+          For a written quote or a conversation with a person, <a className="underline" href="/contact">contact the team</a>.
+        </p>
+      </div>
 
       {modalOpen && (
         <AuditBookingModal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          niche={nicheLabel}
+          niche={topic ?? nicheLabel}
           domain="shadowspark-tech.com"
           endpoint={auditEndpoint}
           defaultSource="audit_modal"

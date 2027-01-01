@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { rateLimitMock, leadFindUnique, leadCreate, leadUpdate } = vi.hoisted(() => ({
@@ -9,7 +10,7 @@ const { rateLimitMock, leadFindUnique, leadCreate, leadUpdate } = vi.hoisted(() 
 
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: rateLimitMock }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { lead: { findUnique: leadFindUnique, create: leadCreate, update: leadUpdate } },
+  prisma: { systemEvent: { create: vi.fn(), updateMany: vi.fn() }, lead: { findUnique: leadFindUnique, create: leadCreate, update: leadUpdate } },
 }));
 
 import { POST } from "@/app/api/audit-lead/route";
@@ -43,6 +44,7 @@ describe("POST /api/audit-lead", () => {
     leadFindUnique.mockResolvedValue(null);
     leadCreate.mockResolvedValue({ id: "lead-1" });
     leadUpdate.mockResolvedValue({ id: "lead-1" });
+    vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_SECRET", "");
     delete process.env.SHADOWSPARK_LEAD_WEBHOOK_URL;
   });
 
@@ -135,14 +137,27 @@ describe("POST /api/audit-lead", () => {
     expect(logged).not.toContain("example.com");
   });
 
+  it("does not transmit data without a signing secret", async () => {
+    process.env.SHADOWSPARK_LEAD_WEBHOOK_URL = "https://hooks.example.test/lead";
+    const send = vi.fn();
+    vi.stubGlobal("fetch", send);
+    await POST(auditRequest(JSON.stringify(validLead)));
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("counts a successful webhook forward as saved when the database is down", async () => {
     leadFindUnique.mockRejectedValue(new Error("db down"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     process.env.SHADOWSPARK_LEAD_WEBHOOK_URL = "https://hooks.example.test/lead";
+    vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_SECRET", "t".repeat(32));
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
     const res = await POST(auditRequest(JSON.stringify(validLead)));
     expect(await res.json()).toMatchObject({ mode: "saved" });
+    const sent = fetchMock.mock.calls[0][1];
+    expect(sent.headers["X-ShadowSpark-Signature"]).toEqual(
+      createHmac("sha256", "t".repeat(32)).update(sent.body).digest("hex"),
+    );
     expect(fetchMock).toHaveBeenCalledWith("https://hooks.example.test/lead", expect.objectContaining({ method: "POST" }));
   });
 
@@ -156,4 +171,20 @@ describe("POST /api/audit-lead", () => {
     expect(res.status).toBe(200);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+});
+
+it("reports only local storage when forwarding fails", async () => {
+  rateLimitMock.mockResolvedValue({ success: true, headers: {} });
+  leadFindUnique.mockResolvedValue(null);
+  leadCreate.mockResolvedValue({ id: "fixture" });
+  vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_URL", "https://inbox.test/api/leads");
+  vi.stubEnv("SHADOWSPARK_LEAD_WEBHOOK_SECRET", "x".repeat(32));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+  try {
+    const result = await POST(auditRequest(JSON.stringify(validLead)));
+    expect(await result.json()).toMatchObject({ mode: "saved", message: "Thanks. Your audit request has been saved." });
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });
