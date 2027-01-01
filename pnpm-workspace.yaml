@@ -56,7 +56,6 @@ minimumReleaseAgeExclude:
   - cross-spawn@7.1.0 || 7.1.1
   - websocket-driver@0.8.0 || 0.8.1 || 0.8.2 || 0.8.3
   - http-proxy-middleware@2.0.11 || 2.0.12
-  - ws@8.23.0
   - terser@5.51.3
   - protobufjs@7.6.6
   - css-what@8.1.0
@@ -77,8 +76,7 @@ overrides:
   'mysql2@<3.24.7': 3.25.0
   'langsmith@<0.6.0': 0.6.0
   'protobufjs@<7.6.5': 7.6.5
-  'ws@>=8.0.0 <8.21.0': 8.21.0
-  'ws@>=8.0.0 <8.23.0': 8.23.0
+  'ws@>=8.0.0 <8.23.4': 8.23.4
   'effect@<=3.22.0': 3.22.1
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
   'nanoid@>=3.0.0 <3.3.12': 3.3.18

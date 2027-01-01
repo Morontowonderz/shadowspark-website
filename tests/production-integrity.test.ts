@@ -44,3 +44,28 @@ it("identifies the real source in a checkout or git archive", () => {
   const embedded = "$Format:%H$";
   expect(releaseRevision()).toBe(embedded.startsWith("$") ? "a".repeat(40) : embedded);
 });
+
+it("uses explicit AWS release metadata only as a fallback in a checkout", () => {
+  const placeholder = ["$Format", "%H$"].join(":");
+  const release = "c".repeat(40);
+  expect(resolveRevision(placeholder, undefined, release)).toBe(release);
+  expect(resolveRevision(placeholder, "invalid", release)).toBe(release);
+  expect(resolveRevision(placeholder, "a".repeat(40), release)).toBe("a".repeat(40));
+  expect(resolveRevision("b".repeat(40), "a".repeat(40), release)).toBe("b".repeat(40));
+  expect(resolveRevision("invalid", "a".repeat(40), release)).toBeNull();
+});
+
+it.each([undefined, "", "a".repeat(39), "g".repeat(40), "c".repeat(40) + " ", "c".repeat(40) + "\n"])(
+  "never exposes missing or invalid explicit release metadata (%s)",
+  (release) => {
+    const placeholder = ["$Format", "%H$"].join(":");
+    expect(resolveRevision(placeholder, undefined, release)).toBeNull();
+  },
+);
+
+it("reads RELEASE_REVISION from the runtime environment in a checkout", () => {
+  vi.stubEnv("RAILWAY_GIT_COMMIT_SHA", undefined);
+  vi.stubEnv("RELEASE_REVISION", "d".repeat(40));
+  const embedded = "$Format:%H$";
+  expect(releaseRevision()).toBe(embedded.startsWith("$") ? "d".repeat(40) : embedded);
+});
